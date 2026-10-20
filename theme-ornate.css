@@ -17,7 +17,7 @@
   --purple: #b795dc;
   --line: rgba(219, 181, 102, .2);
   --line-strong: rgba(236, 201, 123, .38);
-  --serif: "STSong", "Songti SC", "SimSun", serif;
+  --serif: "WenKai", "STSong", "Songti SC", "SimSun", serif;
   --round: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --frame-gold: rgba(240, 210, 137, .78);
   --frame-dark: #4b3319;
@@ -104,7 +104,7 @@ body::before {
   background: linear-gradient(180deg, #fff7cf 0%, #efd184 32%, #ca9141 61%, #895820 100%);
   background-clip: text;
   -webkit-background-clip: text;
-  font-family: "STSong", "Songti SC", "SimSun", serif;
+  font-family: var(--serif);
   font-size: 22px;
   font-weight: 900;
   letter-spacing: .08em;
