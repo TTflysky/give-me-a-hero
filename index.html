@@ -11,8 +11,9 @@
   <title>三国点将录 · SANGUO DRAW</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="theme-ornate.css">
+  <!-- PERF: 资源带版本号，避免 WebView 磁盘缓存住旧 CSS/JS（热更新后必须换 URL 才能失效） -->
+  <link rel="stylesheet" href="styles.css?v=1.2.3">
+  <link rel="stylesheet" href="theme-ornate.css?v=1.2.3">
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -388,6 +389,6 @@
     <button type="button" id="install-dismiss">知道了</button>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=1.2.3"></script>
 </body>
 </html>
