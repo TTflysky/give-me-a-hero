@@ -3,8 +3,8 @@
 手机竖屏优先的三国题材抽卡小游戏。厚卡面、开包演出、仙侠仪式召唤、48 位武将 × 4 档立绘，并带有 Android 原生热更新。
 
 - Gitee：<https://gitee.com/tang-changxu/give-me-a-hero>
-- 网页版当前源码版本：`v1.2.1`
-- Android 安装包：`v1.2.0`，首次联网启动会自动准备 `v1.2.1` 热更新
+- 网页版当前源码版本：`v1.3.2`
+- Android 安装包：`v1.2.0`（versionCode 4）；源码与热更新已到 `v1.3.2`，需重新构建 APK 才能带上视频与字体资源
 - Android 最低版本：Android 7.0（API 24）
 - 目标 SDK：35
 
@@ -50,6 +50,9 @@ D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-d
 - 重复武将转将魂、星级成长、点将台等级、虎符恢复、每日补给与军报补给。
 - 暗色虚空、双层符文阵、法印、裂隙、金蓝光柱、冲击波、电弧、符牌碎片、凤凰环与白金光环。
 - Canvas DPR / 设备内存 / 核心数 / 实时帧间隔自适应画质降级。
+- 召唤光效改为预渲染 mp4（`assets/vfx/summon-bg.mp4`，6.7s / 900x1600 / 60fps），硬件解码播放；卡面由 DOM 实时渲染叠加，视频未就绪时自动回退实时 CSS 光效。
+- 内置马善政毛笔楷书（标题）与霞鹜文楷（正文）子集，合计约 736KB，均为 OFL 免费商用。
+- 武将录扫光改用 transform 平移光带，替代每帧重算 conic-gradient 的金边旋转动画。
 - 十连结果防重入和同帧切换，避免结算空白闪烁。
 - 武将录懒加载缩略图；Service Worker 只预缓存应用壳，不再一次拉取全部基础立绘。
 - Android 热更新：HTTPS 清单、SHA-256 校验、ZIP 路径校验、旧版本清理、失败回退。

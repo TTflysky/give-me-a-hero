@@ -1,23 +1,55 @@
 # 三国点将录 / 给我一个英雄吧 · 交接文档
 
-> 最近更新：**2026-10-20 21:45**
+> 最近更新：**2026-10-21 07:20**
 > Gitee：<https://gitee.com/tang-changxu/give-me-a-hero>
-> 当前源码：`v1.2.1` / versionCode `5`
-> 当前可直接安装 APK：`v1.2.0` / versionCode `4`，首次联网后热更新到 `v1.2.1`
+> 当前源码：`v1.3.2` / versionCode `12`
+> 可直接安装 APK：`v1.2.0` / versionCode `4`（旧包，**不含**演出视频与内置字体，必须重新构建 APK 才能看到本版效果）
+
+---
+
+## 〇、v1.3.x 关键变更（2026-10-21）
+
+### 1. 召唤光效改为预渲染视频
+
+- 素材：`assets/vfx/summon-bg.mp4`，6.7s / 900x1600 / 60fps / 约 4.2MB / H.264。
+- 由桌面 Chrome 以 CDP `Page.startScreencast` 逐帧录制真实 CSS 演出后，ffmpeg 合成；录制脚本见 `_probe`（不在仓库）与 `scripts/render-summon.py`（Blender 备选，未采用）。
+- 播放方式：`.reveal-stage` 内 `<video class="summon-bg-video">` 作为背景层；`showReveal()` 中若 `readyState >= 2` 则加 `is-video-mode` 并播放，否则回退实时 CSS 光效。
+- `is-video-mode` 下这些实时层被 `display:none`：`reveal-rays / summon-vfx / celestial-array / summon-ritual / gold-convergence / shockwave / phoenix-halo / cinematic-flash / final-halo`。
+- 卡面 `hero-reveal`、文字 `reveal-label`、按钮仍由 DOM 实时渲染，只加 `z-index`，**不可改 position**（改成 relative 会让卡面掉出绝对定位、整体下移）。
+- 视频内不能烤卡面，否则每次抽卡都是同一个武将。
+
+### 2. 内置字体
+
+- `assets/fonts/mashan-subset.woff2`（马善政毛笔楷书，OFL）→ 标题、品牌名、武将名、抽卡标题，`--brush`。
+- `assets/fonts/wenkai-subset.woff2`（霞鹜文楷，OFL）→ 正文，`--serif` 首位。
+- 均用 fontTools 子集化到游戏实际使用的 1105 个汉字，5.6MB/18.4MB → 470KB/266KB。
+- **坑**：`theme-ornate.css` 在 `styles.css` 之后加载，且把 5 处标题写死成 `STKaiti`，会覆盖毛笔体；已改为 `var(--brush)`。新增字体时务必检查该文件。
+
+### 3. 性能数据（真机 ALN-AL00 / kirin9000s / Android 12 / WebView 114）
+
+| 场景 | 优化前 | 优化后 |
+|---|---|---|
+| 武将录 5s 帧数 | 71（100% janky，p90 250ms） | 238 |
+| 武将详情 | — | 297（p90 24ms） |
+| 十连结果页 | 71（p90 350~450ms） | 238 |
+| 开封条瞬间 | 67 帧 / p99 250ms | 101 帧 |
+| 同时运行动画数 | 165 | 13 |
+| GL mtrack | 1.11 GB | 显著下降 |
+
+根因：每张卡挂 `@property --gold-angle` + `gold-border-spin` 无限动画，每帧重算 conic-gradient；每卡 3 个 drop-shadow 星火；`mix-blend-mode` 隔离合成组；武将录 48 张卡同时动画。
 
 ---
 
 ## 一、当前状态
 
-原优化清单中，除“真实低端安卓设备最终帧率确认”外，其余代码工作均已完成。
+代码侧优化已完成，**视频光效与字体需要重新构建 APK 才能生效**（热更新只带 Web 代码，带不了 `assets/`）。
 
-- 召唤 VFX 前半段与后半段已接通。
+- 召唤演出已改为视频播放 + 卡面实时叠加。
+- 武将录列表保持静态（动效集中在详情页），扫光为 transform 平移。
 - 十连结果闪烁已改为同帧填充，并加入防重入。
 - 自适应粒子、DPR 降级、缩略图和 Service Worker 精简已完成。
-- Android 原生热更新已实现并通过编译。
-- APK 已构建、签名并通过 `apksigner verify`。
-- 浏览器手机尺寸回放无 JS 报错。
-- 当前没有连接安卓真机，因此最终真机帧率与热更新落地效果仍需用户设备验收。
+- Android 原生热更新已修复：`MainActivity` 改为直接把加载根目录指向热更新目录（`shouldInterceptRequest` 对 `file://` 不可靠，旧版热更新从未真正生效）。
+- 待用户真机验收。
 
 ## 二、关键路径
 
