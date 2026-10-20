@@ -32,8 +32,8 @@
 
 ```json
 {
-  "versionCode": 3,
-  "versionName": "1.1.1",
+  "versionCode": 5,
+  "versionName": "1.2.1",
   "minAppVersionCode": 2,
   "publishedAt": "2026-10-20T13:40:13.4678892Z",
   "zipUrl": "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
@@ -76,10 +76,10 @@
 
 - `正在检查 Gitee…`
 - `已是最新版本`
-- `v1.1.1 已下载，下次启动生效`
+- `v1.2.1 已下载，下次启动生效`
 - `热更新失败：<原因>`
 
-热更新生效后，`CLIENT` 一栏会显示“热更新 v1.1.1”。
+热更新生效后，`CLIENT` 一栏会显示“热更新 v1.2.1”。
 
 ## 发布新热更新
 
@@ -88,8 +88,8 @@
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 `
-     -VersionCode 4 `
-     -VersionName 1.1.2 `
+     -VersionCode 6 `
+     -VersionName 1.2.2 `
      -Notes "本次更新说明"
    ```
 
@@ -98,7 +98,7 @@
 
    ```powershell
    git add update
-   git commit -m "release: hot update v1.1.2"
+   git commit -m "release: hot update v1.2.2"
    git push
    ```
 
@@ -112,8 +112,8 @@
 
 ## 当前演示版本
 
-- 安装包：`v1.1.0` / versionCode `2`
-- 在线热更新：`v1.1.1` / versionCode `3`
+- 安装包：`v1.2.0` / versionCode `4`
+- 在线热更新：`v1.2.1` / versionCode `5`
 - 第一次启动下载，第二次启动生效。
 
 ## 重新构建 APK

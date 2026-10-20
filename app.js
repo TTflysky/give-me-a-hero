@@ -3,8 +3,8 @@
 /* 三国点将录 — mobile-first gacha demo */
 
 const STORAGE_KEY = 'sanguo-draw-demo-v2';
-const APP_VERSION = '1.1.1';
-const APP_BUILD = 3;
+const APP_VERSION = '1.2.1';
+const APP_BUILD = 5;
 const RANK_VALUE = { R: 1, SR: 2, SSR: 3, UR: 4 };
 const RANK_COLOR = { R: '#74a9da', SR: '#75d3a0', SSR: '#f5c64c', UR: '#ffad45' };
 const RANK_LABEL = { R: '凡', SR: '极品', SSR: '仙品', UR: '神' };
@@ -12,6 +12,7 @@ const RANK_FULL = { R: '凡卡', SR: '极品卡', SSR: '仙品卡', UR: '神卡'
 function rankLabel(rank) { return RANK_LABEL[rank] || rank; }
 const RANK_SOUL = { R: 5, SR: 12, SSR: 28, UR: 60 };
 const DRAW_COST = { one: 1, ten: 9 };
+const DRAW_RATES = { UR: 0.15, SSR: 1.85, SR: 10, R: 88 };
 const REGEN_INTERVAL = 3 * 60 * 1000;
 const REGEN_CAP = 120;
 const DAILY_SUPPLY = 20;
@@ -723,14 +724,39 @@ function updateHeader() {
   dom.collectionCount.textContent = ownedCount();
   const totalLabel = document.querySelector('#collection-total');
   if (totalLabel) totalLabel.textContent = '/ ' + CARD_POOL.length;
-  document.getElementById('draw-ten').querySelector('.draw-button__ribbon').textContent = state.totalPulls === 0 ? '首份无双' : '必得极品+';
+  document.getElementById('draw-ten').querySelector('.draw-button__ribbon').textContent = '十连 · 必得极品+';
   dom.soundToggle.classList.toggle('is-muted', !state.sound);
   dom.soundToggle.setAttribute('aria-pressed', String(state.sound));
   dom.soundToggle.setAttribute('aria-label', state.sound ? '关闭音效' : '开启音效');
 }
 
 function renderFeatured() {
+  const unlocked = Boolean(state.owned[FEATURED.id]?.count);
+  const kicker = $('.featured-banner__kicker');
+  const title = $('#featured-title');
+  const copy = $('.featured-banner p');
+  const meta = $('.featured-banner__meta');
+  const stamp = $('.featured-banner__stamp');
+  const detail = $('#featured-detail');
+  if (!unlocked) {
+    dom.featuredPortrait.innerHTML = '<div class="featured-mystery-card" aria-hidden="true"><b>?</b><span>未识</span></div>';
+    kicker.textContent = '无双神将 · 身份未明';
+    title.innerHTML = '<small>神秘无双</small>？？？';
+    copy.textContent = '点将之后，方可窥见真名。';
+    meta.innerHTML = '<span class="rank-badge rank-badge--mystery">?</span><span>神将合计 0.15%</span>';
+    stamp.textContent = '?';
+    detail.disabled = true;
+    detail.innerHTML = '尚未揭晓 <span>?</span>';
+    return;
+  }
   dom.featuredPortrait.innerHTML = cardArtMarkup(FEATURED, 'featured');
+  kicker.textContent = '无双神将 · 已入麾下';
+  title.innerHTML = '<small>人中吕布</small>吕布';
+  copy.textContent = '马中赤兔，方天画戟。';
+  meta.innerHTML = '<span class="rank-badge rank-badge--ur">神</span><span>神将合计 0.15%</span>';
+  stamp.textContent = 'UP!';
+  detail.disabled = false;
+  detail.innerHTML = '查看武将 <span>↗</span>';
 }
 
 function renderRecent() {
@@ -764,14 +790,20 @@ function renderCollection() {
   dom.collectionGrid.innerHTML = list.map(general => {
     const owned = state.owned[general.id];
     const count = Number(owned?.count) || 0;
-    const locked = count === 0;
+    if (!count) {
+      return `<button class="collection-card is-locked collection-card--mystery" type="button" data-mystery="true" aria-label="尚未招募的神秘武将">
+        <span class="mystery-card__sigil" aria-hidden="true"><i>?</i><small>未识之将</small></span>
+        <span class="collection-card__top"><span class="collection-card__rank">未知</span></span>
+        <span class="collection-card__info"><strong>？？？</strong><small>尚未点将<i>?</i></small><span class="collection-card__bio"><b>人物志</b> ？？？</span></span>
+      </button>`;
+    }
     const stars = starCount(Math.max(1, count));
     const grade = cardGrade(general, stars);
-    return `<button class="collection-card ${locked ? 'is-locked' : ''}" type="button" data-general="${general.id}" style="--rank-color:${RANK_COLOR[grade]};--card-bg:${general.colors.bg}" data-rank="${grade}" data-stars="${stars}" aria-label="查看 ${general.name}的人物志">
+    return `<button class="collection-card" type="button" data-general="${general.id}" style="--rank-color:${RANK_COLOR[grade]};--card-bg:${general.colors.bg}" data-rank="${grade}" data-stars="${stars}" aria-label="查看 ${general.name}的人物志">
       <span class="collection-card__art">${cardArtMarkup(general, uid(`collection${general.id}`), "", { lazy: true, stars })}</span><span class="card-tier-aura" aria-hidden="true"></span>${goldSparkles()}
       <span class="collection-card__top"><span class="collection-card__rank">${rankLabel(grade)}</span><span class="collection-card__stars">${'★'.repeat(stars)}</span></span>
-      ${locked ? '<span class="collection-card__new">未招募</span>' : count > 1 ? `<span class="collection-card__new">重复 ×${count - 1}</span>` : ''}
-      <span class="collection-card__info"><strong>${general.name}</strong><small>${locked ? '尚未招募' : `${general.faction} · ${general.role}`}<i>${locked ? '?' : `×${count}`}</i></small><span class="collection-card__bio"><b>人物志</b> ${bioFor(general)}</span></span>
+      ${count > 1 ? `<span class="collection-card__new">重复 ×${count - 1}</span>` : ''}
+      <span class="collection-card__info"><strong>${general.name}</strong><small>${general.faction} · ${general.role}<i>×${count}</i></small><span class="collection-card__bio"><b>人物志</b> ${bioFor(general)}</span></span>
     </button>`;
   }).join('');
   observeLazyArt(dom.collectionGrid);
@@ -1082,9 +1114,11 @@ function showToast(message) {
 function rollRank(pityValue) {
   if (pityValue >= 89) return 'UR';
   const roll = Math.random() * 100;
-  if (roll < 0.8) return 'UR';
-  if (roll < 9.0) return 'SSR';
-  if (roll < 40.0) return 'SR';
+  let threshold = 0;
+  for (const rank of ['UR', 'SSR', 'SR']) {
+    threshold += DRAW_RATES[rank];
+    if (roll < threshold) return rank;
+  }
   return 'R';
 }
 
@@ -1102,11 +1136,6 @@ function preparePull(count) {
     const general = pickGeneral(rank);
     results.push(general);
     pity = rank === 'UR' ? 0 : Math.min(90, pity + 1);
-  }
-
-  if (count === 10 && state.totalPulls === 0) {
-    results[results.length - 1] = FEATURED;
-    pity = 0;
   }
 
   const hasSrPlus = results.some(general => RANK_VALUE[general.rank] >= RANK_VALUE.SR);
@@ -1213,7 +1242,7 @@ function startDraw(count) {
   dom.pack.classList.remove('is-opening');
   dom.pack.disabled = false;
   dom.packOpen.disabled = false;
-  dom.packCount.textContent = count === 10 ? (state.totalPulls === 0 ? '首包 · 必得神卡' : '十连 · 必得极品+') : '单抽 · 搏一搏';
+  dom.packCount.textContent = count === 10 ? '十连 · 必得极品+' : '单抽 · 搏一搏';
   $('#summon-kicker').textContent = count === 10 ? 'TEN DRAW PACK' : 'SINGLE DRAW PACK';
   $('#summon-title').textContent = '名将匣';
   dom.summon.hidden = false;
@@ -1642,7 +1671,10 @@ $('#close-history').addEventListener('click', () => closeView());
 dom.viewScrim.addEventListener('click', () => closeView());
 $('#level-strip').addEventListener('click', () => openView('history'));
 $('#history-shortcut').addEventListener('click', () => openView('history'));
-$('#featured-detail').addEventListener('click', () => openGeneralModal(FEATURED.id, true));
+$('#featured-detail').addEventListener('click', () => {
+  if (!state.owned[FEATURED.id]?.count) { showToast('尚未点将，身份不可窥探'); return; }
+  openGeneralModal(FEATURED.id);
+});
 $('#rate-button').addEventListener('click', openRatesModal);
 
 $('#coin-button').addEventListener('click', openSupplyModal);
@@ -1672,7 +1704,11 @@ $('#owned-only').addEventListener('change', renderCollection);
 dom.collectionGrid.addEventListener('click', event => {
   const card = event.target.closest('.collection-card');
   if (!card) return;
-  openGeneralModal(card.dataset.general, card.classList.contains('is-locked'));
+  if (card.dataset.mystery === 'true' || !card.dataset.general) {
+    showToast('尚未点将，身份不可窥探');
+    return;
+  }
+  openGeneralModal(card.dataset.general);
 });
 
 dom.recentStrip.addEventListener('click', event => {

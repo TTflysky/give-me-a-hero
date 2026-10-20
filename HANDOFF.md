@@ -2,8 +2,8 @@
 
 > 最近更新：**2026-10-20 21:45**
 > Gitee：<https://gitee.com/tang-changxu/give-me-a-hero>
-> 当前源码：`v1.1.1` / versionCode `3`
-> 当前可直接安装 APK：`v1.1.0` / versionCode `2`，首次联网后热更新到 `v1.1.1`
+> 当前源码：`v1.2.1` / versionCode `5`
+> 当前可直接安装 APK：`v1.2.0` / versionCode `4`，首次联网后热更新到 `v1.2.1`
 
 ---
 
@@ -24,7 +24,7 @@
 | 用途 | 路径 |
 |---|---|
 | 项目源码 | `D:\codex 做小游戏\sanguo-draw` |
-| APK（热更新演示版） | `D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.1.0.apk` |
+| APK（热更新演示版） | `D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.2.0.apk` |
 | APK（通用别名） | `D:\codex 做小游戏\sanguo-draw\dist\SanguoDraw-debug.apk` |
 | 热更新清单 | `D:\codex 做小游戏\sanguo-draw\update\update.json` |
 | 热更新包 | `D:\codex 做小游戏\sanguo-draw\update\web-update.zip` |
@@ -34,6 +34,15 @@
 | 演出截图 | `docs\screenshots\` |
 
 ## 三、已完成的优化
+
+### 神秘武将与卡池
+
+- 未获得武将不再渲染立绘、姓名、称号、阵营或列传。
+- 首页 UP 武将在获得前同样显示“？？？ / 未知”。
+- 武将录卡面改为统一的“未识之将”问号卡背。
+- 首十必出 UR 已移除。
+- 概率调整为 UR 0.15% / SSR 1.85% / SR 10% / R 88%。
+- 十连只有在前九抽均未出 SR+ 时，最后一位补 SR。
 
 ### VFX
 
@@ -88,13 +97,13 @@
   - 同源 `file://` 拦截，保留 localStorage
   - 下次启动生效
 - 游戏内入口：虎符 → 军需补给 → 检查热更新。
-- APK `v1.1.0` 首次启动会下载 `v1.1.1`，第二次启动生效。
+- APK `v1.2.0` 首次启动会下载 `v1.2.1`，第二次启动生效。
 
 ## 五、待用户真机验收
 
-1. 安装 `dist\给我一个英雄吧-v1.1.0.apk`。
+1. 安装 `dist\给我一个英雄吧-v1.2.0.apk`。
 2. 首次联网启动，进入军需补给，确认显示热更新下载状态。
-3. 退出并重新打开，确认 CLIENT 显示“热更新 v1.1.1”。
+3. 退出并重新打开，确认 CLIENT 显示“热更新 v1.2.1”。
 4. 跑十连，观察低端机帧率与结尾切换。
 5. 检查音效、触觉、四档立绘切换和断网启动。
 
@@ -102,7 +111,7 @@
 
 ```powershell
 D:\android-sdk\platform-tools\adb.exe devices -l
-D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.1.0.apk"
+D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.2.0.apk"
 ```
 
 ## 六、构建

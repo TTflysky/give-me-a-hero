@@ -11,7 +11,6 @@
   <title>三国点将录 · SANGUO DRAW</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/cards/lubu.webp" type="image/webp">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme-ornate.css">
 </head>
@@ -59,19 +58,19 @@
     <main class="app-main" id="home-view">
       <section class="featured-banner" id="featured-banner" aria-labelledby="featured-title">
         <div class="featured-banner__rays" aria-hidden="true"></div>
-        <div class="featured-banner__portrait" id="featured-portrait"></div>
+        <div class="featured-banner__portrait" id="featured-portrait"><div class="featured-mystery-card" aria-hidden="true"><b>?</b><span>未识</span></div></div>
         <div class="featured-banner__copy">
-          <span class="featured-banner__kicker">无双神将 · 概率 UP</span>
-          <h1 id="featured-title"><small>人中吕布</small>吕布</h1>
-          <p>马中赤兔，方天画戟。</p>
+          <span class="featured-banner__kicker">无双神将 · 身份未明</span>
+          <h1 id="featured-title"><small>神秘无双</small>？？？</h1>
+          <p>点将之后，方可窥见真名。</p>
           <div class="featured-banner__meta">
-            <span class="rank-badge rank-badge--ur">神</span>
-            <span>获得概率 0.8%</span>
+            <span class="rank-badge rank-badge--mystery">?</span>
+            <span>神将合计 0.15%</span>
           </div>
         </div>
-        <span class="featured-banner__stamp" aria-hidden="true">UP!</span>
+        <span class="featured-banner__stamp" aria-hidden="true">?</span>
         <div class="featured-banner__timer"><span>限时点将</span><time id="season-timer">06 : 18 : 42</time></div>
-        <button class="featured-banner__detail" id="featured-detail" type="button">查看武将 <span>↗</span></button>
+        <button class="featured-banner__detail" id="featured-detail" type="button" disabled>尚未揭晓 <span>?</span></button>
       </section>
 
       <section class="pull-console" aria-labelledby="pull-title">
@@ -89,7 +88,7 @@
             <span class="draw-button__bottom"><b>◆ 1</b><small>虎符</small></span>
           </button>
           <button class="draw-button draw-button--ten" id="draw-ten" type="button">
-            <span class="draw-button__ribbon">首份无双</span>
+            <span class="draw-button__ribbon">十连 · 必得极品+</span>
             <span class="draw-button__top">十连点将</span>
             <span class="draw-button__bottom"><b>◆ 9</b><small>省 1 虎符</small></span>
           </button>
@@ -97,9 +96,9 @@
 
         <div class="pull-console__foot">
           <div class="rate-row">
-            <span><i class="rarity-dot rarity-dot--ur"></i>神 0.8%</span>
-            <span><i class="rarity-dot rarity-dot--ssr"></i>仙品 8.2%</span>
-            <span><i class="rarity-dot rarity-dot--sr"></i>极品 31%</span>
+            <span><i class="rarity-dot rarity-dot--ur"></i>神 0.15%</span>
+            <span><i class="rarity-dot rarity-dot--ssr"></i>仙品 1.85%</span>
+            <span><i class="rarity-dot rarity-dot--sr"></i>极品 10%</span>
             <button class="text-btn" id="rate-button" type="button">概率</button>
           </div>
           <div class="guarantee-block">
@@ -335,12 +334,12 @@
     <button class="modal-close" id="rates-modal-close" type="button" aria-label="关闭概率说明">×</button>
     <span class="eyebrow">DROP RATES</span>
     <h2 id="rates-modal-title">点将概率</h2>
-    <p>十连必得极品卡或以上。连续 90 抽未获得神卡时，第 90 抽必得神卡。</p>
+    <p>十连若未出现极品卡，最后一位必为极品卡（SR）。连续 90 抽未获得神卡时，第 90 抽必得神卡。</p>
     <div class="rates-list">
-      <div class="rates-row rates-row--ur"><b>神卡</b><span>0.8%</span><small>无双神将</small></div>
-      <div class="rates-row rates-row--ssr"><b>仙品卡</b><span>8.2%</span><small>名震天下</small></div>
-      <div class="rates-row rates-row--sr"><b>极品卡</b><span>31%</span><small>一方豪杰</small></div>
-      <div class="rates-row rates-row--r"><b>凡卡</b><span>60%</span><small>乱世群雄</small></div>
+      <div class="rates-row rates-row--ur"><b>神卡</b><span>0.15%</span><small>无双神将</small></div>
+      <div class="rates-row rates-row--ssr"><b>仙品卡</b><span>1.85%</span><small>名震天下</small></div>
+      <div class="rates-row rates-row--sr"><b>极品卡</b><span>10%</span><small>一方豪杰</small></div>
+      <div class="rates-row rates-row--r"><b>凡卡</b><span>88%</span><small>乱世群雄</small></div>
     </div>
     <div class="rates-notes">
       <p><b>重复武将</b><span>重复抽到会转化为将魂，并累积星级。重复也能让你变强。</span></p>

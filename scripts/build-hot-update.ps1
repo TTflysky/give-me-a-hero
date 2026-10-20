@@ -1,7 +1,7 @@
 ﻿param(
-    [int]$VersionCode = 3,
-    [string]$VersionName = '1.1.1',
-    [string]$Notes = '优化召唤演出与十连结算，加入动态画质和热更新状态面板。'
+    [int]$VersionCode = 5,
+    [string]$VersionName = '1.2.1',
+    [string]$Notes = '未获得武将全神秘化；大幅下调高稀有度概率；移除首十必出UR。'
 )
 $ErrorActionPreference = 'Stop'
 $App = Split-Path -Parent $PSScriptRoot

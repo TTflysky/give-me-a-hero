@@ -1433,3 +1433,122 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
   .final-halo::after { animation: none !important; }
   .results-stage.is-entering { animation: none !important; }
 }
+
+/* --------------------------------------------------------------------------
+   Mystery state: unowned heroes never expose identity, art or lore
+   -------------------------------------------------------------------------- */
+.featured-mystery-card {
+  position: absolute;
+  inset: 7% 4% 0 12%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(245, 210, 126, .18);
+  border-radius: 50% 50% 18% 18%;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(196, 165, 101, .14), transparent 25%),
+    repeating-conic-gradient(from 12deg at 50% 45%, rgba(245, 214, 146, .1) 0 1deg, transparent 1deg 12deg),
+    linear-gradient(180deg, rgba(8, 6, 5, .18), rgba(8, 6, 5, .86));
+  mask-image: linear-gradient(180deg, #000 0 72%, transparent 100%);
+}
+.featured-mystery-card b {
+  color: rgba(255, 229, 165, .18);
+  font-family: var(--serif);
+  font-size: clamp(118px, 27vw, 190px);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 28px rgba(245, 198, 76, .16);
+  animation: mystery-breathe 3.8s ease-in-out infinite alternate;
+}
+.featured-mystery-card span {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  border: 1px solid rgba(245, 210, 126, .26);
+  border-radius: 999px;
+  padding: 4px 13px;
+  color: rgba(255, 229, 165, .68);
+  background: rgba(10, 6, 4, .76);
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .22em;
+  transform: translate(-50%, -50%);
+}
+.rank-badge--mystery { color: #d5c39a; background: linear-gradient(135deg, #4d4334, #241f19); }
+.featured-banner__detail:disabled { opacity: .55; cursor: not-allowed; }
+@keyframes mystery-breathe { to { opacity: .62; filter: blur(.3px) brightness(1.24); transform: scale(1.035); } }
+
+.collection-card.collection-card--mystery {
+  border-color: rgba(199, 172, 116, .3) !important;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(188, 153, 83, .13), transparent 24%),
+    repeating-conic-gradient(from 8deg at 50% 35%, rgba(214, 181, 111, .07) 0 1deg, transparent 1deg 15deg),
+    linear-gradient(155deg, #17130f, #080706 66%, #15100c) !important;
+  box-shadow: 4px 4px 0 #050403, inset 0 0 46px rgba(0, 0, 0, .72) !important;
+  filter: none !important;
+  cursor: help;
+}
+.collection-card.collection-card--mystery::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 2;
+  border: 1px solid rgba(226, 202, 150, .13);
+  border-radius: 7px;
+  pointer-events: none;
+}
+.collection-card.collection-card--mystery::after {
+  background: linear-gradient(180deg, transparent 35%, rgba(6, 5, 4, .72) 57%, rgba(6, 5, 4, .98) 73%) !important;
+}
+.mystery-card__sigil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  color: rgba(240, 216, 166, .18);
+  text-align: center;
+}
+.mystery-card__sigil::before,
+.mystery-card__sigil::after {
+  content: "";
+  position: absolute;
+  top: 35%;
+  left: 50%;
+  width: 68%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(224, 198, 145, .09);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.mystery-card__sigil::after { width: 48%; border-style: dashed; animation: mystery-ring-spin 28s linear infinite reverse; }
+.mystery-card__sigil i {
+  z-index: 1;
+  font-family: var(--serif);
+  font-size: 112px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: .9;
+  text-shadow: 0 0 32px rgba(225, 194, 126, .08);
+  animation: mystery-breathe 4.2s ease-in-out infinite alternate;
+}
+.mystery-card__sigil small {
+  z-index: 1;
+  color: rgba(224, 202, 158, .36);
+  font-family: var(--round);
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .3em;
+}
+.collection-card--mystery .collection-card__rank { color: #b9a987; background: #2d2820; box-shadow: 1px 1px 0 #000; }
+.collection-card--mystery .collection-card__info strong { color: #c8b892; letter-spacing: .12em; }
+.collection-card--mystery .collection-card__bio { color: rgba(216, 202, 171, .52); }
+@keyframes mystery-ring-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-mystery-card b,
+  .mystery-card__sigil i,
+  .mystery-card__sigil::after { animation: none !important; }
+}
