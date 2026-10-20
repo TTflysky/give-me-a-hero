@@ -1450,10 +1450,15 @@ function startSummonVFX(rank) {
         }
         ctx.strokeStyle = arc % 2 ? "rgba(117, 238, 244, .7)" : "rgba(255, 224, 139, .82)";
         ctx.lineWidth = arc % 3 === 0 ? 1.8 : .9;
-        ctx.shadowBlur = 11;
-        ctx.shadowColor = arc % 2 ? "#66dce8" : "#ffd472";
+        // PERF: 不再用 shadowBlur（每帧多次高斯模糊，移动 GPU 上极重），
+        // 改为先描一条半透明粗线当柔光，再描细亮线，观感接近但便宜得多。
+        ctx.save();
+        ctx.globalAlpha = .2;
+        ctx.lineWidth = (arc % 3 === 0 ? 1.8 : .9) * 3.4;
+        ctx.strokeStyle = arc % 2 ? "#66dce8" : "#ffd472";
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.restore();
+        ctx.stroke();
       }
       const fragmentCount = profile.tier === "low" ? 10 : profile.tier === "medium" ? 16 : 24;
       for (let i = 0; i < fragmentCount; i += 1) {
