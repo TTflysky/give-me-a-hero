@@ -1399,6 +1399,56 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 }
 @keyframes final-halo-counter-spin { to { transform: rotate(360deg); } }
 
+/* ---------------------------------------------------------------------------
+   预渲染光效层
+   光效用 mp4 播（硬件解码），替代原先几十个实时合成图层；
+   卡面、标题、按钮仍由 DOM 实时渲染并叠在视频之上。
+   --------------------------------------------------------------------------- */
+.summon-bg-video {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  background: #08050a;
+}
+.reveal-stage.is-video-mode .reveal-rays,
+.reveal-stage.is-video-mode .summon-vfx,
+.reveal-stage.is-video-mode .celestial-array,
+.reveal-stage.is-video-mode .summon-ritual,
+.reveal-stage.is-video-mode .gold-convergence,
+.reveal-stage.is-video-mode .shockwave,
+.reveal-stage.is-video-mode .phoenix-halo,
+.reveal-stage.is-video-mode .cinematic-flash,
+.reveal-stage.is-video-mode .final-halo {
+  display: none !important;
+}
+/* 视频模式下卡面与文字整体上移一点：底部大按钮+文字让视觉重心偏低。 */
+.reveal-stage.is-video-mode { padding-bottom: 13%; }
+.reveal-stage.is-video-mode .reveal-label,
+.reveal-stage.is-video-mode .hero-reveal,
+.reveal-stage.is-video-mode .skip-reveal-btn {
+  z-index: 10;
+}
+
+/* 武将录扫光：用 transform 平移一条光带，成本远低于每帧重算 conic-gradient 边框。
+   只在已获得的卡上出现（未获得的 30+ 张保持静止）。 */
+.card-shine {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 42%, rgba(255, 240, 200, .18) 50%, transparent 58%);
+  transform: translateX(-130%);
+  pointer-events: none;
+  animation: card-shine-sweep 5.2s ease-in-out infinite;
+}
+@keyframes card-shine-sweep {
+  0%, 60% { transform: translateX(-130%); }
+  88%, 100% { transform: translateX(130%); }
+}
+
 .results-stage.is-entering { animation: results-panel-enter .34s cubic-bezier(.18, .8, .2, 1) both; }
 @keyframes results-panel-enter {
   from { opacity: .55; transform: translateY(10px) scale(.985); }

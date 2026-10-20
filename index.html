@@ -210,6 +210,10 @@
     </div>
 
     <div class="reveal-stage" id="reveal-stage" hidden>
+      <!-- PERF: 光效改用预渲染 mp4（硬件解码），卡面仍实时叠加，见 is-video-mode -->
+      <video class="summon-bg-video" id="summon-bg-video" muted playsinline preload="auto" aria-hidden="true">
+        <source src="assets/vfx/summon-bg.mp4" type="video/mp4">
+      </video>
       <div class="reveal-flash" id="reveal-flash" aria-hidden="true"></div>
       <div class="reveal-rays" aria-hidden="true"></div>
       <canvas class="summon-vfx" id="summon-vfx" aria-hidden="true"></canvas>

@@ -691,6 +691,7 @@ const dom = {
   heroReveal: $('#hero-reveal'),
   revealParticles: $('#reveal-particles'),
   summonVfx: $('#summon-vfx'),
+  summonVideo: $('#summon-bg-video'),
   summonRitual: $('.summon-ritual'),
   celestialArray: $('#celestial-array'),
   phoenixHalo: $('#phoenix-halo'),
@@ -802,7 +803,7 @@ function renderCollection() {
     const stars = starCount(Math.max(1, count));
     const grade = cardGrade(general, stars);
     return `<button class="collection-card" type="button" data-general="${general.id}" style="--rank-color:${RANK_COLOR[grade]};--card-bg:${general.colors.bg}" data-rank="${grade}" data-stars="${stars}" aria-label="查看 ${general.name}的人物志">
-      <span class="collection-card__art">${cardArtMarkup(general, uid(`collection${general.id}`), "", { lazy: true, stars })}</span><span class="card-tier-aura" aria-hidden="true"></span>${goldSparkles()}
+      <span class="collection-card__art">${cardArtMarkup(general, uid(`collection${general.id}`), "", { lazy: true, stars })}</span><span class="card-tier-aura" aria-hidden="true"></span><span class="card-shine" aria-hidden="true"></span>${goldSparkles()}
       <span class="collection-card__top"><span class="collection-card__rank">${rankLabel(grade)}</span><span class="collection-card__stars">${'★'.repeat(stars)}</span></span>
       ${count > 1 ? `<span class="collection-card__new">重复 ×${count - 1}</span>` : ''}
       <span class="collection-card__info"><strong>${general.name}</strong><small>${general.faction} · ${general.role}<i>×${count}</i></small><span class="collection-card__bio"><b>人物志</b> ${bioFor(general)}</span></span>
@@ -1238,7 +1239,10 @@ function clearSummonTimers() {
 function resetSummonClasses() {
   dom.summon.classList.remove('is-visible', 'is-shaking');
   dom.summon.style.removeProperty('--burst-color');
-  dom.revealStage.classList.remove('is-revealed', 'is-bursting', 'is-cinematic');
+  dom.revealStage.classList.remove('is-revealed', 'is-bursting', 'is-cinematic', 'is-video-mode');
+  if (dom.summonVideo) {
+    try { dom.summonVideo.pause(); dom.summonVideo.currentTime = 0; } catch (_) {}
+  }
   dom.summonRitual.classList.remove('is-visible', 'is-revealed', 'is-bursting');
   dom.resultsStage.classList.remove('is-entering');
   dom.levelup.classList.remove('is-visible');
@@ -1247,6 +1251,11 @@ function resetSummonClasses() {
 
 function startDraw(count) {
   if (currentPull && !currentPull.committed && !dom.summon.hidden) return;
+  // 提前把演出视频拉起来：reveal-stage 在 display:none 时浏览器不会加载 video，
+  // 等真正开包再加载会黑屏 1~2 秒。
+  if (dom.summonVideo && dom.summonVideo.readyState === 0) {
+    try { dom.summonVideo.load(); } catch (_) {}
+  }
   const cost = count === 10 ? DRAW_COST.ten : DRAW_COST.one;
   if (state.currency < cost) {
     playDenied();
@@ -1301,6 +1310,16 @@ function showReveal() {
   const highRarity = RANK_VALUE[rank] >= RANK_VALUE.SSR && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phrase = rank === "UR" ? "无双降临" : rank === "SSR" ? "神将现世" : rank === "SR" ? "豪杰来投" : "新将入列";
   dom.revealStage.hidden = false;
+  // PERF: 光效优先用预渲染 mp4（硬件解码）。视频没就绪时回退到实时 CSS 光效，
+  // 保证弱网/解码失败时演出仍然是完整的，不会黑屏。
+  if (dom.summonVideo && dom.summonVideo.readyState >= 2) {
+    dom.revealStage.classList.add('is-video-mode');
+    try {
+      dom.summonVideo.currentTime = 0;
+      const playing = dom.summonVideo.play();
+      if (playing && playing.catch) playing.catch(() => {});
+    } catch (_) {}
+  }
   dom.resultsStage.hidden = true;
   dom.revealStage.classList.remove("is-revealed", "is-bursting", "is-cinematic");
   dom.summonRitual.classList.remove("is-bursting", "is-revealed");
