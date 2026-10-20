@@ -1322,3 +1322,114 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
   .summon-ritual.is-bursting .light-pillar,
   .reveal-stage.is-cinematic.is-bursting .shockwave { animation-duration: .35s !important; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Final summon halo + Android hot update panel
+   -------------------------------------------------------------------------- */
+.final-halo {
+  position: absolute;
+  z-index: 2;
+  top: 46%;
+  left: 50%;
+  width: min(112vw, 610px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.35);
+  background:
+    radial-gradient(circle, transparent 0 34%, rgba(255, 255, 239, .96) 35% 36.2%, rgba(255, 220, 125, .34) 38% 42%, transparent 56%),
+    repeating-conic-gradient(from 15deg, rgba(255, 248, 211, .7) 0 1.4deg, transparent 1.4deg 11deg);
+  filter: drop-shadow(0 0 22px rgba(255, 227, 150, .46));
+  mask-image: radial-gradient(circle, transparent 0 18%, #000 20% 62%, transparent 66%);
+}
+.final-halo::before,
+.final-halo::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border: 1px solid rgba(255, 250, 224, .72);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(255, 236, 176, .52), inset 0 0 34px rgba(114, 226, 238, .16);
+}
+.final-halo::after {
+  inset: 27%;
+  border-style: dashed;
+  border-color: rgba(129, 235, 240, .56);
+  animation: final-halo-counter-spin 12s linear infinite reverse;
+}
+.final-halo span {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 246, 205, .65);
+  transform: rotate(45deg);
+}
+.final-halo span:nth-child(2) { inset: 37%; transform: rotate(0deg); border-style: dashed; }
+.final-halo i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #fffce8;
+  background: rgba(255, 236, 175, .24);
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 18px #fff1bb, 0 0 46px rgba(111, 227, 238, .58);
+}
+.reveal-stage.is-cinematic.is-revealed .final-halo {
+  animation: final-halo-open 2.25s .08s cubic-bezier(.16, .72, .17, 1) forwards;
+}
+@keyframes final-halo-open {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(-18deg); filter: blur(8px) brightness(.5); }
+  28% { opacity: .95; filter: blur(0) brightness(1.45); }
+  100% { opacity: .42; transform: translate(-50%, -50%) scale(1.12) rotate(8deg); filter: blur(.2px) brightness(.9); }
+}
+@keyframes final-halo-counter-spin { to { transform: rotate(360deg); } }
+
+.results-stage.is-entering { animation: results-panel-enter .34s cubic-bezier(.18, .8, .2, 1) both; }
+@keyframes results-panel-enter {
+  from { opacity: .55; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.results-grid .game-card.is-visible { opacity: 1; transform: none; }
+
+.hot-update-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+  border: 1px solid rgba(245, 198, 76, .24);
+  border-radius: 9px;
+  padding: 9px;
+  background: linear-gradient(135deg, rgba(36, 23, 14, .88), rgba(12, 8, 6, .94));
+  box-shadow: inset 0 0 18px rgba(245, 198, 76, .035);
+}
+.hot-update-card__meta { min-width: 0; }
+.hot-update-card__meta span { display: block; color: rgba(245, 232, 201, .42); font-family: "Courier New", monospace; font-size: 6px; font-weight: 900; letter-spacing: .14em; }
+.hot-update-card__meta b { display: block; overflow: hidden; margin-top: 2px; color: var(--gold-2); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+#hot-update-status[data-tone="checking"] { color: #8fe7ea; }
+#hot-update-status[data-tone="ready"] { color: #9be7a8; }
+#hot-update-status[data-tone="error"] { color: #ff9d86; }
+.hot-update-card button {
+  border: 1px solid rgba(245, 198, 76, .46);
+  border-radius: 6px;
+  padding: 7px 8px;
+  color: #271307;
+  background: linear-gradient(180deg, #ffe59e, #d5a438);
+  box-shadow: 2px 2px 0 #070403;
+  font-family: var(--serif);
+  font-size: 8px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hot-update-card button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #070403; }
+
+@media (prefers-reduced-motion: reduce) {
+  .final-halo,
+  .final-halo::after { animation: none !important; }
+  .results-stage.is-entering { animation: none !important; }
+}

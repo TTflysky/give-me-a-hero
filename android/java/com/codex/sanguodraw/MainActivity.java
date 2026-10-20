@@ -2,19 +2,26 @@ package com.codex.sanguodraw;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
 public class MainActivity extends Activity {
     private WebView webView;
+    private HotUpdateManager hotUpdateManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,6 +31,7 @@ public class MainActivity extends Activity {
             WebView.setWebContentsDebuggingEnabled(true);
         }
 
+        hotUpdateManager = new HotUpdateManager(this);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(9, 6, 4));
         WebSettings settings = webView.getSettings();
@@ -40,13 +48,81 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new HotUpdateBridge(), "AndroidHotUpdate");
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse hot = hotUpdateManager.interceptRequest(request.getUrl());
+                return hot != null ? hot : super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                return !"file".equals(uri.getScheme());
+            }
+        });
         setContentView(webView);
         getWindow().getDecorView().post(new Runnable() {
             @Override
             public void run() { hideSystemUi(); }
         });
-        webView.loadUrl("file:///android_asset/www/index.html?android=1");
+        int activeVersion = hotUpdateManager.getActiveVersionCode();
+        webView.loadUrl("file:///android_asset/www/index.html?android=1&hot=" + activeVersion);
+
+        HotUpdateManager.Callback callback = createUpdateCallback();
+        webView.postDelayed(new Runnable() {
+            @Override
+            public void run() { hotUpdateManager.checkForUpdates(false, callback); }
+        }, 1200L);
+    }
+
+    private HotUpdateManager.Callback createUpdateCallback() {
+        return new HotUpdateManager.Callback() {
+            @Override
+            public void onStatus(String message) {
+                callHotUpdateJs("onStatus", message);
+            }
+
+            @Override
+            public void onResult(String message, boolean success) {
+                callHotUpdateJs("onResult", message, String.valueOf(success));
+            }
+
+            @Override
+            public void onDownloaded(String versionName, String notes) {
+                callHotUpdateJs("onDownloaded", versionName, notes);
+            }
+        };
+    }
+
+    private void callHotUpdateJs(String method, String... args) {
+        if (webView == null) return;
+        StringBuilder script = new StringBuilder("window.SanguoDrawHotUpdate&&window.SanguoDrawHotUpdate.")
+                .append(method).append('(');
+        for (int i = 0; i < args.length; i += 1) {
+            if (i > 0) script.append(',');
+            script.append(JSONObject.quote(args[i] == null ? "" : args[i]));
+        }
+        script.append(");");
+        webView.evaluateJavascript(script.toString(), null);
+    }
+
+    private final class HotUpdateBridge {
+        @JavascriptInterface
+        public int getHotVersionCode() {
+            return hotUpdateManager.getActiveVersionCode();
+        }
+
+        @JavascriptInterface
+        public String getHotVersionName() {
+            return hotUpdateManager.getActiveVersionName();
+        }
+
+        @JavascriptInterface
+        public void checkForUpdates() {
+            hotUpdateManager.checkForUpdates(true, createUpdateCallback());
+        }
     }
 
     private void hideSystemUi() {
@@ -81,5 +157,15 @@ public class MainActivity extends Activity {
         } else {
             super.onBackPressed();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (hotUpdateManager != null) hotUpdateManager.shutdown();
+        if (webView != null) {
+            webView.removeJavascriptInterface("AndroidHotUpdate");
+            webView.destroy();
+        }
+        super.onDestroy();
     }
 }

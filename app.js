@@ -3,6 +3,8 @@
 /* 三国点将录 — mobile-first gacha demo */
 
 const STORAGE_KEY = 'sanguo-draw-demo-v2';
+const APP_VERSION = '1.1.1';
+const APP_BUILD = 3;
 const RANK_VALUE = { R: 1, SR: 2, SSR: 3, UR: 4 };
 const RANK_COLOR = { R: '#74a9da', SR: '#75d3a0', SSR: '#f5c64c', UR: '#ffad45' };
 const RANK_LABEL = { R: '凡', SR: '极品', SSR: '仙品', UR: '神' };
@@ -620,7 +622,8 @@ function cardArtMarkup(general, id = uid("art"), className = "", options = {}) {
   const missingVariant = wantsVariant && !hasVariant;
   const image = hasVariant ? 'assets/cards/' + general.id + suffix + '.webp' : (CARD_ART[general.id] || '');
   const imageStyle = CARD_ART_READY && image ? "background-image:url(" + image + ")" : "";
-  const lazyAttr = CARD_ART_READY && image && options.lazy ? 'data-card-image="' + image + '"' : '';
+  const lazyImage = image ? image.replace('assets/cards/', 'assets/cards/thumbs/') : '';
+  const lazyAttr = CARD_ART_READY && lazyImage && options.lazy ? 'data-card-image="' + lazyImage + '"' : '';
   const eagerStyle = !options.lazy ? 'style="' + imageStyle + '"' : '';
   return `<div class="card-art ${className} ${missingVariant ? 'is-variant-missing' : ''}">
     <div class="card-art__fallback">${portraitSVG(general, id)}</div>
@@ -1116,7 +1119,8 @@ function preparePull(count) {
     cost: count === 10 ? DRAW_COST.ten : DRAW_COST.one,
     results,
     finalPity: pity,
-    committed: false
+    committed: false,
+    resultsShown: false
   };
 }
 
@@ -1184,7 +1188,8 @@ function resetSummonClasses() {
   dom.summon.classList.remove('is-visible', 'is-shaking');
   dom.summon.style.removeProperty('--burst-color');
   dom.revealStage.classList.remove('is-revealed', 'is-bursting', 'is-cinematic');
-  dom.summonRitual.classList.remove('is-visible', 'is-revealed');
+  dom.summonRitual.classList.remove('is-visible', 'is-revealed', 'is-bursting');
+  dom.resultsStage.classList.remove('is-entering');
   dom.levelup.classList.remove('is-visible');
   dom.levelup.hidden = true;
 }
@@ -1204,6 +1209,7 @@ function startDraw(count) {
   dom.packStage.hidden = false;
   dom.revealStage.hidden = true;
   dom.resultsStage.hidden = true;
+  dom.resultsStage.classList.remove('is-entering');
   dom.pack.classList.remove('is-opening');
   dom.pack.disabled = false;
   dom.packOpen.disabled = false;
@@ -1246,6 +1252,7 @@ function showReveal() {
   dom.revealStage.hidden = false;
   dom.resultsStage.hidden = true;
   dom.revealStage.classList.remove("is-revealed", "is-bursting", "is-cinematic");
+  dom.summonRitual.classList.remove("is-bursting", "is-revealed");
   dom.summon.style.setProperty("--burst-color", RANK_COLOR[rank]);
   dom.revealLabel.innerHTML = "<small>" + rankLabel(rank) + " · " + top.general.title + "</small><strong>" + phrase + "</strong>";
   dom.heroReveal.innerHTML = '<div class="jade-orbit"><div class="jade-flip-card"><div class="jade-card-back"><div class="jade-cloud"></div><span class="jade-core"></span></div><div class="jade-card-front">' + gameCardHTML(top.general, { result: top }) + '</div></div></div>';
@@ -1263,6 +1270,7 @@ function showReveal() {
     playCinematicCharge(rank);
     queueVfx(() => {
       dom.revealStage.classList.add("is-bursting");
+      dom.summonRitual.classList.add("is-bursting");
       dom.summon.classList.add("is-shaking");
       playBurst(rank);
       vibrate(rank === "UR" ? [35, 55, 90, 45, 130] : [25, 45, 65]);
@@ -1270,6 +1278,7 @@ function showReveal() {
     }, 2050);
     queueVfx(() => {
       dom.revealStage.classList.add("is-revealed");
+      dom.summonRitual.classList.add("is-revealed");
       playReveal(rank);
     }, 2320);
     revealTimer = window.setTimeout(showResults, 6500);
@@ -1289,19 +1298,37 @@ function queueVfx(callback, delay) {
   return timer;
 }
 
+function vfxProfile(rank) {
+  const memory = Number(navigator.deviceMemory) || 4;
+  const cores = Number(navigator.hardwareConcurrency) || 4;
+  const dpr = Number(window.devicePixelRatio) || 1;
+  let tier = "high";
+  if (memory <= 3 || cores <= 4 || dpr >= 2.75) tier = "medium";
+  if (memory <= 2 || cores <= 2) tier = "low";
+  const base = rank === "UR" ? 112 : 80;
+  const scale = tier === "high" ? 1 : tier === "medium" ? .76 : .52;
+  return {
+    tier,
+    dprCap: tier === "high" ? 2 : tier === "medium" ? 1.7 : 1.35,
+    count: Math.max(32, Math.round(base * scale))
+  };
+}
+
 function startSummonVFX(rank) {
   stopSummonVFX();
   const canvas = dom.summonVfx;
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const profile = vfxProfile(rank);
+  const dpr = Math.min(window.devicePixelRatio || 1, profile.dprCap);
   canvas.width = Math.round(rect.width * dpr);
   canvas.height = Math.round(rect.height * dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const width = rect.width;
   const height = rect.height;
-  const count = rank === "UR" ? 120 : 86;
+  let particleLimit = profile.count;
+  const count = profile.count;
   vfxRank = rank;
   vfxStart = performance.now();
   vfxParticles = Array.from({ length: count }, (_, index) => ({
@@ -1314,9 +1341,25 @@ function startSummonVFX(rank) {
     gold: index % 5 !== 0,
     ink: index % 11 === 0
   }));
+  let lastFrame = 0;
+  let sampleTime = 0;
+  let sampleFrames = 0;
   const render = now => {
     if (dom.revealStage.hidden || !dom.revealStage.classList.contains("is-cinematic")) { vfxFrame = 0; return; }
     const t = (now - vfxStart) / 1000;
+    const delta = lastFrame ? Math.min(100, now - lastFrame) : 16.7;
+    lastFrame = now;
+    if (t < 5.5) {
+      sampleTime += delta;
+      sampleFrames += 1;
+      if (sampleTime >= 700) {
+        const average = sampleTime / Math.max(1, sampleFrames);
+        if (average > 24 && particleLimit > 34) particleLimit = Math.max(34, Math.floor(particleLimit * .68));
+        else if (average > 19 && particleLimit > 48) particleLimit = Math.max(48, Math.floor(particleLimit * .84));
+        sampleTime = 0;
+        sampleFrames = 0;
+      }
+    }
     const centerX = width / 2;
     const centerY = height * .46;
     ctx.clearRect(0, 0, width, height);
@@ -1328,7 +1371,7 @@ function startSummonVFX(rank) {
     core.addColorStop(1, "rgba(255, 120, 36, 0)");
     ctx.fillStyle = core;
     ctx.fillRect(0, 0, width, height);
-    vfxParticles.forEach(particle => {
+    vfxParticles.slice(0, particleLimit).forEach(particle => {
       particle.angle += particle.speed;
       let x; let y; let radius;
       if (t < 2.15) {
@@ -1363,38 +1406,39 @@ function startSummonVFX(rank) {
         ctx.arc(x, y, .5 + (i % 3) * .45, 0, Math.PI * 2);
         ctx.fill();
       }
-      for (let phoenix = 0; phoenix < 3; phoenix += 1) {
-        const angle = t * (.68 + phoenix * .06) + phoenix * 2.12;
-        const orbitX = width * (.29 + phoenix * .018);
-        const orbitY = height * .215;
-        const px = centerX + Math.cos(angle) * orbitX;
-        const py = centerY + Math.sin(angle) * orbitY;
-        const flap = 1 + Math.sin(t * 5.2 + phoenix) * .32;
-        const scale = .72 + phoenix * .12;
+      const arcCount = profile.tier === "low" ? 3 : profile.tier === "medium" ? 5 : 7;
+      for (let arc = 0; arc < arcCount; arc += 1) {
+        const angle = arc * Math.PI * 2 / arcCount + Math.sin(t * 2.7 + arc) * .18;
+        const reach = Math.min(width, height) * (.18 + (arc % 3) * .055) * Math.min(1, (t - 2.2) * 1.6);
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        for (let step = 1; step <= 5; step += 1) {
+          const p = step / 5;
+          const jitter = Math.sin(t * 19 + arc * 4.1 + step * 2.6) * (7 + step * 2.2) * (1 - p * .45);
+          const px = centerX + Math.cos(angle) * reach * p + Math.cos(angle + Math.PI / 2) * jitter;
+          const py = centerY + Math.sin(angle) * reach * p * .72 + Math.sin(angle + Math.PI / 2) * jitter;
+          ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = arc % 2 ? "rgba(117, 238, 244, .7)" : "rgba(255, 224, 139, .82)";
+        ctx.lineWidth = arc % 3 === 0 ? 1.8 : .9;
+        ctx.shadowBlur = 11;
+        ctx.shadowColor = arc % 2 ? "#66dce8" : "#ffd472";
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      const fragmentCount = profile.tier === "low" ? 10 : profile.tier === "medium" ? 16 : 24;
+      for (let i = 0; i < fragmentCount; i += 1) {
+        const angle = i * 2.39996 + .7;
+        const travel = Math.min(1, (t - 2.2) / 2.7);
+        const dist = travel * (40 + (i % 7) * 17) + 18;
+        const x = centerX + Math.cos(angle) * dist;
+        const y = centerY + Math.sin(angle) * dist * .76 - travel * 18;
+        const fade = Math.max(0, 1 - travel * .9) * (.38 + (i % 4) * .12);
         ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(angle + Math.PI / 2);
-        ctx.scale(scale, scale);
-        ctx.strokeStyle = "rgba(255, 219, 124, " + (.34 + phoenix * .08) + ")";
-        ctx.lineWidth = 1.15;
-        ctx.beginPath();
-        ctx.moveTo(0, 3);
-        ctx.bezierCurveTo(-12, -6 * flap, -27, -17 * flap, -39, -10 * flap);
-        ctx.bezierCurveTo(-25, -2, -14, 4, 0, 6);
-        ctx.bezierCurveTo(14, 4, 25, -2, 39, -10 * flap);
-        ctx.bezierCurveTo(27, -17 * flap, 12, -6 * flap, 0, 3);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-2, 5);
-        ctx.bezierCurveTo(-9, 17, -16, 24, -24, 32);
-        ctx.moveTo(2, 5);
-        ctx.bezierCurveTo(9, 18, 14, 27, 20, 35);
-        ctx.strokeStyle = "rgba(255, 142, 60, " + (.26 + phoenix * .06) + ")";
-        ctx.stroke();
-        ctx.fillStyle = "rgba(255, 244, 204, " + (.46 + phoenix * .06) + ")";
-        ctx.beginPath();
-        ctx.ellipse(0, 1, 3.2, 5.4, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.translate(x, y);
+        ctx.rotate(angle + t * (1.2 + (i % 3) * .4));
+        ctx.fillStyle = i % 3 === 0 ? "rgba(126, 235, 239, " + fade + ")" : "rgba(255, 213, 112, " + fade + ")";
+        ctx.fillRect(-2.2, -5.2, 4.4, 10.4);
         ctx.restore();
       }
     }
@@ -1407,6 +1451,7 @@ function startSummonVFX(rank) {
 function stopSummonVFX() {
   if (vfxFrame) cancelAnimationFrame(vfxFrame);
   vfxFrame = 0;
+  vfxParticles = [];
   const canvas = dom.summonVfx;
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -1415,29 +1460,29 @@ function stopSummonVFX() {
 }
 
 function showResults() {
+  if (!currentPull || !currentPull.results || currentPull.resultsShown) return;
+  currentPull.resultsShown = true;
   clearTimeout(revealTimer);
   vfxTimers.forEach(timer => clearTimeout(timer));
   vfxTimers = [];
   stopSummonVFX();
-  dom.revealStage.classList.remove('is-cinematic');
-  dom.summonRitual.classList.remove('is-visible', 'is-revealed');
-  if (!currentPull || !currentPull.results) return;
+  dom.revealStage.classList.remove('is-cinematic', 'is-bursting', 'is-revealed');
+  dom.summonRitual.classList.remove('is-visible', 'is-revealed', 'is-bursting');
   const summary = currentPull.summary;
   const results = [...currentPull.results].sort((a, b) => RANK_VALUE[cardGrade(b.general, starCount(b.totalCount || 1))] - RANK_VALUE[cardGrade(a.general, starCount(a.totalCount || 1))]);
-  dom.revealStage.hidden = true;
-  dom.resultsStage.hidden = false;
-  dom.resultsStage.scrollTop = 0;
   dom.resultsTitle.textContent = currentPull.count === 10 ? '十连战果' : '单抽战果';
   dom.resultsXp.textContent = `+${summary.xpGain}`;
   dom.resultsGrid.innerHTML = results.map(result => gameCardHTML(result.general, { result })).join('');
-  requestAnimationFrame(() => {
-    $$('.results-grid .game-card').forEach((card, index) => {
-      window.setTimeout(() => card.classList.add('is-visible'), 60 + index * 62);
-    });
-  });
-  const dupCopy = summary.soulGain ? ` · 重复转魂 <b>+${summary.soulGain}</b>` : '';
-  dom.resultsSummary.innerHTML = `共获得 ${results.length} 位武将 · <b>${summary.newCount}</b> 位初次收录${dupCopy}`;
+  dom.resultsSummary.innerHTML = `共获得 ${results.length} 位武将 · <b>${summary.newCount}</b> 位初次收录${summary.soulGain ? ` · 重复转魂 <b>+${summary.soulGain}</b>` : ''}`;
   dom.drawAgain.innerHTML = `再来一包 <span id="again-cost">◆ ${currentPull.count === 10 ? DRAW_COST.ten : DRAW_COST.one}</span>`;
+  // Fill the result screen before swapping visibility, so the player never sees an empty frame.
+  dom.revealStage.hidden = true;
+  dom.resultsStage.hidden = false;
+  dom.resultsStage.scrollTop = 0;
+  dom.resultsStage.classList.remove('is-entering');
+  void dom.resultsStage.offsetWidth;
+  dom.resultsStage.classList.add('is-entering');
+  $$('.results-grid .game-card').forEach(card => card.classList.add('is-visible'));
   if (summary.levels > 0) {
     levelTimer = window.setTimeout(() => showLevelUp(summary), 380);
   }
@@ -1716,6 +1761,44 @@ $('#install-footer').addEventListener('click', () => {
   showToast('请从浏览器菜单中选择“添加到主屏幕”');
 });
 
+/* Native Android hot update bridge */
+function setHotUpdateStatus(message, tone = 'idle') {
+  const status = $('#hot-update-status');
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.tone = tone;
+}
+
+function refreshHotUpdateVersion() {
+  const version = $('#app-version');
+  const bridge = window.AndroidHotUpdate;
+  if (!version) return;
+  const hotCode = Number(bridge?.getHotVersionCode?.() || 0);
+  const hotName = bridge?.getHotVersionName?.() || '';
+  version.textContent = hotCode > 0 ? `热更新 ${hotName || ('#' + hotCode)}` : `内置 v${APP_VERSION}`;
+}
+
+function requestHotUpdateCheck() {
+  const bridge = window.AndroidHotUpdate;
+  if (!bridge || typeof bridge.checkForUpdates !== 'function') {
+    setHotUpdateStatus('网页版随缓存自动更新', 'idle');
+    showToast('网页版无需手动热更新');
+    return;
+  }
+  setHotUpdateStatus('正在检查 Gitee…', 'checking');
+  bridge.checkForUpdates();
+}
+
+window.SanguoDrawHotUpdate = {
+  onStatus(message) { setHotUpdateStatus(String(message || '正在检查…'), 'checking'); },
+  onResult(message, success = true) { setHotUpdateStatus(String(message || ''), success ? 'ready' : 'error'); },
+  onDownloaded(versionName, notes) {
+    refreshHotUpdateVersion();
+    setHotUpdateStatus(`v${versionName} 已下载，下次启动生效`, 'ready');
+    showToast(`热更新 v${versionName} 已就绪`);
+  }
+};
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
@@ -1744,8 +1827,13 @@ if (location.protocol === 'file:') {
 renderFeatured();
 refreshAll();
 renderCountdown();
-window.setInterval(renderCountdown, 1000);
-window.setInterval(() => { applyRegen(); if (activeModal === 'supply') updateSupplyUI(); }, 1000);
+refreshHotUpdateVersion();
+$('#check-update')?.addEventListener('click', requestHotUpdateCheck);
+window.setInterval(() => {
+  renderCountdown();
+  applyRegen();
+  if (activeModal === 'supply') updateSupplyUI();
+}, 1000);
 
 window.SanguoDraw = {
   resetSave() {

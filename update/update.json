@@ -1,0 +1,9 @@
+{
+    "versionCode":  3,
+    "versionName":  "1.1.1",
+    "minAppVersionCode":  2,
+    "publishedAt":  "2026-10-20T13:40:13.4678892Z",
+    "zipUrl":  "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
+    "sha256":  "c2a73d6f5359580bb1670335af537f14383dabfb89a4a6a093bd0110943ea63d",
+    "notes":  "优化召唤演出与十连结算，加入动态画质和热更新状态面板。"
+}

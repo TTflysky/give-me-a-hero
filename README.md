@@ -1,57 +1,112 @@
-# 三国点将录 · SANGUO DRAW
+# 给我一个英雄吧 · 三国点将录
 
-手机竖屏优先的三国题材抽卡网页 Demo。视觉参考 Balatro 的厚卡面、粗描边、满屏数字反馈与开包爽感，但使用朱红、墨黑、鎏金的三国街机语言。
+手机竖屏优先的三国题材抽卡小游戏。厚卡面、开包演出、仙侠仪式召唤、48 位武将 × 4 档立绘，并带有 Android 原生热更新。
 
-> **接手这个项目前请先读 [HANDOFF.md](./HANDOFF.md)** —— 里面有当前任务优先级、VFX 升级进度、打包脚本说明，以及两次会话"循环"事故的根因与规避纪律。本 README 只描述产品本身，不记录进度。
+- Gitee：<https://gitee.com/tang-changxu/give-me-a-hero>
+- 网页版当前源码版本：`v1.1.1`
+- Android 安装包：`v1.1.0`，首次联网启动会自动准备 `v1.1.1` 热更新
+- Android 最低版本：Android 7.0（API 24）
+- 目标 SDK：35
 
-## 运行
+![演出总览](docs/screenshots/overview-contact-sheet.jpg)
+
+## 安装 APK
+
+本地构建产物：
+
+```text
+D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.1.0.apk
+```
+
+安装命令：
+
+```powershell
+D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.1.0.apk"
+```
+
+也可以把 APK 发到手机后直接安装。安装包使用本地 debug keystore 签名，适合真机测试，不作为正式商店签名。
+
+## 热更新
+
+安装 `v1.1.0` 后：
+
+1. 首次联网启动会在后台检查 Gitee 上的更新清单。
+2. 下载 `update/web-update.zip`，校验 SHA-256 后解压到应用私有目录。
+3. 状态面板会显示“已下载，下次启动生效”。
+4. 再次启动时自动加载 `v1.1.1`，无需重新安装 APK。
+
+游戏内入口：首页 → 虎符 → 军需补给站 → “检查热更新”。
+
+详细机制与发布流程见 [HOT_UPDATE.md](HOT_UPDATE.md)。
+
+## 已实现
+
+- 手机竖屏 / 桌面居中手机画框。
+- 单抽、十连、首次十连必出 UR 吕布、十连 SR+ 保底、90 抽 UR 保底。
+- 48 位武将，每位包含称号、人物志、列传、阵营与兵种。
+- 48 × 4 档独立立绘，共 192 张 WebP；另生成 192 张 256px 缩略图。
+- 重复武将转将魂、星级成长、点将台等级、虎符恢复、每日补给与军报补给。
+- 暗色虚空、双层符文阵、法印、裂隙、金蓝光柱、冲击波、电弧、符牌碎片、凤凰环与白金光环。
+- Canvas DPR / 设备内存 / 核心数 / 实时帧间隔自适应画质降级。
+- 十连结果防重入和同帧切换，避免结算空白闪烁。
+- 武将录懒加载缩略图；Service Worker 只预缓存应用壳，不再一次拉取全部基础立绘。
+- Android 热更新：HTTPS 清单、SHA-256 校验、ZIP 路径校验、旧版本清理、失败回退。
+- 本地存档、Web Audio 合成音效、震动反馈、PWA 离线与安装。
+
+## 页面预览
+
+| 蓄力 | 爆发 | 揭示 |
+|---|---|---|
+| ![](docs/screenshots/vfx-charge.jpg) | ![](docs/screenshots/vfx-burst.jpg) | ![](docs/screenshots/vfx-reveal.jpg) |
+
+| 十连结算 | 热更新面板 | 缩略图武将录 |
+|---|---|---|
+| ![](docs/screenshots/ten-pull-results.jpg) | ![](docs/screenshots/hot-update-panel.jpg) | ![](docs/screenshots/collection-thumbnails.jpg) |
+
+## 网页运行
 
 ```powershell
 python -m http.server 4174
 ```
 
-打开 `http://127.0.0.1:4174/`。
+打开 <http://127.0.0.1:4174/>。
 
-安卓真机测试时，在电脑上执行：
+安卓真机网页调试：
 
 ```powershell
 python -m http.server 4174 --bind 0.0.0.0
 ipconfig
 ```
 
-然后用安卓 Chrome 访问 `http://电脑局域网IP:4174/`。通过 HTTPS 部署后可作为 PWA 安装到桌面，当前已经包含 Manifest、Service Worker 与离线缓存。
+用手机 Chrome 访问 `http://电脑局域网IP:4174/`。
 
-## 打包 APK
+## 构建 APK
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1
-D:\android-sdk\platform-tools\adb.exe install -r "D:\sanguodraw-android\SanguoDraw-debug.apk"
 ```
 
-产物以 `D:\sanguodraw-android\` 为准（工作区 `android\` 下的副本常被占用）。**务必用脚本打包**，aapt2 会压平 assets 路径导致 WebView 启动崩溃，脚本已内置修复。
+脚本会把 Android 源码同步到 `D:\sanguodraw-build`，避免 `aapt2` 无法处理中文路径；完成后输出到 `dist\`。
 
-## Demo 已实现
+签名文件 `android\sanguodraw-debug.keystore` 不进入仓库。重新克隆后需放入自己的 keystore，或修改脚本使用你的签名配置。
 
-- 手机竖屏 / 桌面居中手机画框
-- 首次十连必出 UR 无双神将「吕布」；单抽 / 十连，十连必得 SR+
-- UR、SSR、SR、R 四档稀有度与对应卡面颜色
-- UR/SSR 仙侠召唤 VFX：鎏金云纹法阵、金丝粒子聚拢、金红冲击波、玉质卡牌翻转、金凤凰环绕、轮廓扫光、镜头推进、屏幕震动与音效触觉反馈
-- **召唤仪式阵升级（进行中）**：暗色虚空 + 双层符文阵（天地风雷火山军破 / 乾坤离坎）+ 次元裂隙，预览见 `preview-ritual\`；验收标准与剩余演出清单见 HANDOFF.md 第四节
-- 高 DPI Canvas + requestAnimationFrame 60fps 粒子系统
-- 首批 48 位三国武将，每位拥有独立称号、人物志、列传、阵营与兵种
-- 重复武将自动转化为将魂，并累计星级
-- 卡面鎏金旋转边框、金色闪点与稀有度光效
-- 武将录卡面直接展示人物志
-- 虎符耗尽后打开军需补给站：每日 +20、军报 +10、每 3 分钟自动恢复 1 枚
-- 48 位角色四档独立立绘（凡 / 极品 / 仙品 / 神，共 192 张 WebP）全部生成并接入
-- 点将台等级与经验条，升级奖励虎符
-- 武将录、稀有度筛选、只看已获得、武将详情
-- 点将战报与历史记录
-- 本地存档、Web Audio 合成音效、Android PWA 安装与离线缓存
+## 发布热更新
 
-## 调试
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 -VersionCode 3 -VersionName 1.1.1
+git add update
+git commit -m "release: hot update v1.1.1"
+git push
+```
 
-浏览器控制台可用：
+脚本会生成：
+
+- `update/web-update.zip`
+- `update/update.json`（包含版本、URL、SHA-256 与更新说明）
+
+## 调试 API
+
+浏览器控制台：
 
 ```js
 SanguoDraw.state()
@@ -59,40 +114,27 @@ SanguoDraw.addCurrency(20)
 SanguoDraw.resetSave()
 ```
 
-存档键：`sanguo-draw-demo-v1`
+存档键：`sanguo-draw-demo-v2`
 
-## 卡面生图
+## 目录
 
-详见 [CARD_ART_PIPELINE.md](./CARD_ART_PIPELINE.md)。卡面已生成并接入，fallback SVG 仅保留为图片加载失败时的兜底。
+```text
+app.js                         游戏逻辑、VFX、热更新 UI
+styles.css                     界面与召唤演出
+index.html                     页面结构
+assets/cards/                  192 张立绘
+assets/cards/thumbs/           192 张缩略图
+android/                       Android 源码
+scripts/build-apk.ps1          APK 构建
+scripts/build-hot-update.ps1   热更新包构建
+update/                        Gitee 在线更新清单与 ZIP
+HOT_UPDATE.md                  热更新文档
+```
 
-## 四档立绘
+## 真机验收建议
 
-- 凡卡：`assets/cards/{id}.webp`
-- 极品卡：`assets/cards/{id}-excellent.webp`
-- 仙品卡：`assets/cards/{id}-immortal.webp`
-- 神卡：`assets/cards/{id}-god.webp`
-
-卡牌评级随星级提升，详情页提供四档立绘鉴赏。
-
-## 立绘进度
-
-- 基础立绘：48 / 48
-- 神卡形态：48 / 48
-- 仙品形态：48 / 48
-- 极品形态：48 / 48
-
-## 古风 UI
-
-- 暗古棕做旧羊皮纸纹理 + 细微噪点 + 暗角
-- 双层青铜鎏金雕花边框，模块内层细金线
-- 标题鎏金大宋字、虎符玉佩、青铜经验条
-- 放大版烽火吕布 Banner、火漆 UP、Banner 内倒计时
-- 暗红龙纹十连按钮、羊皮纸单抽按钮、青铜保底进度
-- 武将录、详情、补给站与底栏统一古风材质
-
-## 协作纪律（防循环，写给下一个 agent）
-
-1. **进度写进 HANDOFF.md，不写进对话。** 每完成一个里程碑就追加，新会话靠文件续接。
-2. **改 `app.js`（96.8 KB / 1771 行）前先 `Select-String` 定位行号，局部修改**，禁止整文件重写或整段贴入对话。
-3. **看到 `413 Payload Too Large` 或上下文窗口缩到 100000**：立刻停止重试，把现场写进 HANDOFF.md，提醒用户开新会话。
-4. 会话文件（`~/.codex/sessions/**/*.jsonl`）超过 ~50 MB 就该主动交接了。
+- 低端机开十连，观察蓄力到结果页是否掉帧或闪黑。
+- 检查虎符、补给站“检查热更新”的状态文案。
+- 安装 `v1.1.0` 后联网启动一次，退出再进入，确认版本变为“热更新 v1.1.1”。
+- 测试四档立绘在抽卡、武将录、详情页的切换。
+- 测试弱网与断网启动：APK 内置资源仍能正常进入游戏。

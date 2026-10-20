@@ -12,7 +12,7 @@ SanguoDraw-*.apk
 # Temp and preview artifacts
 tmp/
 .tmp/
-preview-*/
+preview-*
 vfx-preview/
 
 # OS / editor
