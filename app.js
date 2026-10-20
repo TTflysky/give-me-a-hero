@@ -776,7 +776,9 @@ function renderRecent() {
 
 const GENERAL_BY_ID = Object.fromEntries(GENERALS.map(general => [general.id, general]));
 
+let cardMotionObserver = null;
 function renderCollection() {
+  if (cardMotionObserver) cardMotionObserver.disconnect();
   const onlyOwned = $('#owned-only').checked;
   const list = CARD_POOL
     .filter(general => currentFilter === 'all' || cardGrade(general, starCount(state.owned[general.id]?.count || 1)) === currentFilter)
@@ -807,6 +809,26 @@ function renderCollection() {
     </button>`;
   }).join('');
   observeLazyArt(dom.collectionGrid);
+  observeCardMotion(dom.collectionGrid);
+}
+
+/* 只让进入视口的卡片播放氛围动效，屏外卡片保持静止，
+   避免 48 张卡的动画层同时占用合成器。 */
+function observeCardMotion(root) {
+  const cards = $$('.collection-card', root);
+  if (!cards.length) return;
+  if (!('IntersectionObserver' in window)) {
+    cards.forEach(card => card.classList.add('is-active'));
+    return;
+  }
+  if (!cardMotionObserver) {
+    cardMotionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        entry.target.classList.toggle('is-active', entry.isIntersecting);
+      });
+    }, { rootMargin: '60px 0px', threshold: 0 });
+  }
+  cards.forEach(card => cardMotionObserver.observe(card));
 }
 
 let cardImageObserver = null;

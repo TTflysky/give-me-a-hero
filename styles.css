@@ -881,8 +881,10 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 .game-card--ssr { box-shadow: 6px 7px 0 #050302, 0 0 18px rgba(255, 214, 94, .3) !important; }
 .collection-card.is-locked { border-color: transparent !important; cursor: pointer; filter: none !important; }
 .collection-card.is-locked .card-art { filter: grayscale(.78) brightness(.48) contrast(1.08); }
-.gold-spark { position: absolute; z-index: 9; width: var(--spark-size, 7px); height: var(--spark-size, 7px); color: #fff4bc; pointer-events: none; opacity: .55; }
+.gold-spark { position: absolute; z-index: 9; width: var(--spark-size, 7px); height: var(--spark-size, 7px); color: #fff4bc; pointer-events: none; animation: sparkle 2.4s var(--spark-delay, 0s) ease-in-out infinite; }
 .gold-spark::before, .gold-spark::after { content: ""; position: absolute; top: 50%; left: 50%; background: currentColor; transform: translate(-50%, -50%); }
+/* 武将录一屏外还有 40+ 张卡，144 个星火同时闪太贵；列表里改成静态星点，结果页与揭示卡仍闪烁 */
+.collection-card .gold-spark { animation: none; opacity: .58; }
 .gold-spark::before { width: 100%; height: 1.5px; }
 .gold-spark::after { width: 1.5px; height: 100%; }
 @keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(18deg); } 68% { opacity: .35; transform: scale(.7) rotate(45deg); } }
@@ -1485,7 +1487,8 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 }
 .rank-badge--mystery { color: #d5c39a; background: linear-gradient(135deg, #4d4334, #241f19); }
 .featured-banner__detail:disabled { opacity: .55; cursor: not-allowed; }
-@keyframes mystery-breathe { to { opacity: .62; transform: scale(1.035); } }
+/* 只呼吸透明度：opacity 走合成器，不重栅格化字形与阴影 */
+@keyframes mystery-breathe { to { opacity: .62; } }
 
 .collection-card.collection-card--mystery {
   border-color: rgba(199, 172, 116, .3) !important;
@@ -1532,7 +1535,7 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
-.mystery-card__sigil::after { width: 48%; border-style: dashed; }
+.mystery-card__sigil::after { width: 48%; border-style: dashed; animation: mystery-ring-spin 28s linear infinite reverse; }
 .mystery-card__sigil i {
   z-index: 1;
   font-family: var(--serif);
@@ -1541,8 +1544,7 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
   font-weight: 900;
   line-height: .9;
   text-shadow: 0 0 32px rgba(225, 194, 126, .08);
-  /* PERF: 去掉 4.2s 无限呼吸。武将录 32 张未获得卡会同时跑 32 个动画层，
-     静态问号观感几乎一致。 */
+  animation: mystery-breathe 4.2s ease-in-out infinite alternate;
 }
 .mystery-card__sigil small {
   z-index: 1;
@@ -1556,6 +1558,11 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 .collection-card--mystery .collection-card__info strong { color: #c8b892; letter-spacing: .12em; }
 .collection-card--mystery .collection-card__bio { color: rgba(216, 202, 171, .52); }
 @keyframes mystery-ring-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* 武将录列表：全静态。实测这台机子上，只要同屏 6 张卡（合计约 340 万像素）在动，
+   帧数就从 348 掉到 109。列表页靠信息密度和卡面质量，氛围动效放到抽卡演出与详情页。 */
+.collection-card .mystery-card__sigil i { animation: none; }
+.collection-card .mystery-card__sigil::after { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .featured-mystery-card b,

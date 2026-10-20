@@ -1,9 +1,9 @@
 {
-    "versionCode":  8,
-    "versionName":  "1.2.4",
+    "versionCode":  9,
+    "versionName":  "1.2.5",
     "minAppVersionCode":  2,
-    "publishedAt":  "2026-10-20T14:32:32.1763838Z",
+    "publishedAt":  "2026-10-20T14:35:42.2937705Z",
     "zipUrl":  "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
-    "sha256":  "fe9a5df8590879646a12f82af23534da5f9bea3f32e0c42f60625e5dd05b12c1",
-    "notes":  "perf: remove per-frame blur/drop-shadow keyframe interpolation in summon VFX; hide redundant inline SVG under card art"
+    "sha256":  "5b22f7a239177b6cd3d55db6b767fe6b68c90dc88f58b46c57f6d85805f383a0",
+    "notes":  "perf: collection list stays static (6 animated cards alone cost 348-\u003e109 frames), detail modal keeps motion"
 }
