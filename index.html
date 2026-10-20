@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#120d0a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="三国点将录：厚卡面、开包爽感、重复武将转化的三国题材抽卡网页 Demo。">
+  <title>三国点将录 · SANGUO DRAW</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/cards/lubu.webp" type="image/webp">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme-ornate.css">
+</head>
+<body>
+  <div class="world" aria-hidden="true">
+    <div class="world__grid"></div>
+    <div class="world__stamp world__stamp--left">乱世</div>
+    <div class="world__stamp world__stamp--right">出将</div>
+    <div class="world__spark world__spark--1">✦</div>
+    <div class="world__spark world__spark--2">✦</div>
+    <div class="world__spark world__spark--3">✦</div>
+  </div>
+
+  <div class="app-frame" id="app-frame">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <span class="brand-seal" aria-hidden="true">将</span>
+          <div class="brand-copy">
+            <strong>三国点将录</strong>
+            <small>SANGUO DRAW</small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="coin-pill" id="coin-button" type="button" aria-label="打开军需补给站">
+            <span class="tiger-token" aria-hidden="true">虎</span>
+            <span id="coin-value">120</span>
+            <small>虎符</small>
+          </button>
+          <button class="icon-btn" id="sound-toggle" type="button" aria-label="关闭音效" aria-pressed="true">
+            <span class="sound-on">♪</span><span class="sound-off">×</span>
+          </button>
+        </div>
+      </div>
+      <button class="level-strip" id="level-strip" type="button" aria-label="查看点将台等级">
+        <span class="level-badge">Lv.<b id="level-value">1</b></span>
+        <span class="level-copy">
+          <span>点将台经验</span>
+          <b><span id="xp-current">0</span> / <span id="xp-needed">100</span></b>
+        </span>
+        <span class="xp-track"><span id="xp-fill"></span></span>
+      </button>
+    </header>
+
+    <main class="app-main" id="home-view">
+      <section class="featured-banner" id="featured-banner" aria-labelledby="featured-title">
+        <div class="featured-banner__rays" aria-hidden="true"></div>
+        <div class="featured-banner__portrait" id="featured-portrait"></div>
+        <div class="featured-banner__copy">
+          <span class="featured-banner__kicker">无双神将 · 概率 UP</span>
+          <h1 id="featured-title"><small>人中吕布</small>吕布</h1>
+          <p>马中赤兔，方天画戟。</p>
+          <div class="featured-banner__meta">
+            <span class="rank-badge rank-badge--ur">神</span>
+            <span>获得概率 0.8%</span>
+          </div>
+        </div>
+        <span class="featured-banner__stamp" aria-hidden="true">UP!</span>
+        <div class="featured-banner__timer"><span>限时点将</span><time id="season-timer">06 : 18 : 42</time></div>
+        <button class="featured-banner__detail" id="featured-detail" type="button">查看武将 <span>↗</span></button>
+      </section>
+
+      <section class="pull-console" aria-labelledby="pull-title">
+        <div class="pull-console__top">
+          <div class="pull-console__heading">
+            <span class="eyebrow">RECRUIT</span>
+            <h2 id="pull-title">点将开牌</h2>
+          </div>
+          <span class="pull-console__seal" aria-hidden="true">择良将</span>
+        </div>
+
+        <div class="pull-buttons">
+          <button class="draw-button draw-button--single" id="draw-one" type="button">
+            <span class="draw-button__top">单抽</span>
+            <span class="draw-button__bottom"><b>◆ 1</b><small>虎符</small></span>
+          </button>
+          <button class="draw-button draw-button--ten" id="draw-ten" type="button">
+            <span class="draw-button__ribbon">首份无双</span>
+            <span class="draw-button__top">十连点将</span>
+            <span class="draw-button__bottom"><b>◆ 9</b><small>省 1 虎符</small></span>
+          </button>
+        </div>
+
+        <div class="pull-console__foot">
+          <div class="rate-row">
+            <span><i class="rarity-dot rarity-dot--ur"></i>神 0.8%</span>
+            <span><i class="rarity-dot rarity-dot--ssr"></i>仙品 8.2%</span>
+            <span><i class="rarity-dot rarity-dot--sr"></i>极品 31%</span>
+            <button class="text-btn" id="rate-button" type="button">概率</button>
+          </div>
+          <div class="guarantee-block">
+            <div class="pity-copy">
+              <span>神将保底</span>
+              <b><span id="pity-current">0</span> / 90</b>
+            </div>
+            <div class="pity-track" id="pity-track" role="progressbar" aria-label="神将保底进度" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0">
+              <span id="pity-fill"></span>
+              <i></i><i></i><i></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="recent-panel">
+        <div class="recent-panel__head">
+          <div><span class="eyebrow">LAST DRAW</span><h2>最近点将</h2></div>
+          <button class="text-btn" id="history-shortcut" type="button">全部战报 ↗</button>
+        </div>
+        <div class="recent-strip" id="recent-strip">
+          <div class="recent-empty">还没有点将记录<br><span>开一包，看看谁来投奔你</span></div>
+        </div>
+      </section>
+
+      <div class="home-footnote">
+        <span>✦ 重复武将自动转化为将魂</span>
+        <button class="install-footer" id="install-footer" type="button">安装到安卓桌面</button>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-btn is-active" type="button" data-view="home">
+        <span class="nav-icon">◆</span><b>点将台</b>
+      </button>
+      <button class="nav-btn" type="button" data-view="collection">
+        <span class="nav-icon">▦</span><b>武将录</b><i id="collection-count">0</i>
+      </button>
+      <button class="nav-btn" type="button" data-view="history">
+        <span class="nav-icon">▤</span><b>战报</b>
+      </button>
+    </nav>
+  </div>
+
+  <div class="app-overlay-scrim" id="app-overlay-scrim" hidden></div>
+  <section class="app-view" id="collection-view" aria-labelledby="collection-title" hidden>
+    <header class="view-header">
+      <button class="back-btn" id="close-collection" type="button" aria-label="返回点将台">←</button>
+      <div><span class="eyebrow">GENERAL CODEX</span><h1 id="collection-title">武将录</h1></div>
+      <div class="view-header__stat"><b id="collection-owned">0</b><span id="collection-total">/ 48</span></div>
+    </header>
+    <div class="collection-toolbar">
+      <div class="filter-row" role="group" aria-label="按稀有度筛选">
+        <button class="filter-btn is-active" type="button" data-filter="all">全部</button>
+        <button class="filter-btn" type="button" data-filter="UR">神</button>
+        <button class="filter-btn" type="button" data-filter="SSR">仙品</button>
+        <button class="filter-btn" type="button" data-filter="SR">极品</button>
+        <button class="filter-btn" type="button" data-filter="R">凡</button>
+      </div>
+      <label class="sort-switch"><input type="checkbox" id="owned-only"><span>只看已获得</span></label>
+    </div>
+    <div class="collection-grid" id="collection-grid"></div>
+  </section>
+
+  <section class="app-view" id="history-view" aria-labelledby="history-title" hidden>
+    <header class="view-header">
+      <button class="back-btn" id="close-history" type="button" aria-label="返回点将台">←</button>
+      <div><span class="eyebrow">BATTLE REPORT</span><h1 id="history-title">点将战报</h1></div>
+    </header>
+    <div class="history-level-card">
+      <div class="history-level-card__rank"><small>点将台</small><strong>Lv.<span id="history-level">1</span></strong></div>
+      <div class="history-level-card__xp">
+        <span>距离下一级</span>
+        <div><i id="history-xp-fill"></i></div>
+        <b id="history-xp-copy">0 / 100</b>
+      </div>
+      <span class="history-level-card__seal">升</span>
+    </div>
+    <div class="history-stats">
+      <div><small>累计点将</small><b id="history-total">0</b></div>
+      <div><small>最高稀有度</small><b id="history-best">—</b></div>
+      <div><small>重复转魂</small><b id="history-soul">0</b></div>
+    </div>
+    <div class="history-list-head"><span>最近记录</span><small>自动保存</small></div>
+    <ol class="draw-history" id="draw-history"></ol>
+  </section>
+
+  <section class="summon-screen" id="summon-screen" role="dialog" aria-modal="true" aria-labelledby="summon-title" hidden>
+    <div class="summon-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+    <header class="summon-header">
+      <div><span class="eyebrow" id="summon-kicker">RECRUIT PACK</span><h2 id="summon-title">名将匣</h2></div>
+      <button class="summon-close" id="summon-close" type="button" aria-label="关闭抽卡">×</button>
+    </header>
+
+    <div class="pack-stage" id="pack-stage">
+      <div class="pack-floating-hint">今日手气 <b id="luck-copy">上上签</b></div>
+      <button class="card-pack" id="card-pack" type="button" aria-label="点击撕开名将匣">
+        <span class="card-pack__shine" aria-hidden="true"></span>
+        <span class="card-pack__corner card-pack__corner--tl"></span>
+        <span class="card-pack__corner card-pack__corner--br"></span>
+        <span class="card-pack__seal">将</span>
+        <span class="card-pack__title">三国点将</span>
+        <span class="card-pack__sub">SANGUO DRAW</span>
+        <span class="card-pack__count" id="pack-count">十连 · 必得极品+</span>
+      </button>
+      <button class="pack-open-btn" id="pack-open-btn" type="button">撕开封条 <span>撕</span></button>
+      <p class="pack-tip">点击开包 · 感受拆封的快乐</p>
+    </div>
+
+    <div class="reveal-stage" id="reveal-stage" hidden>
+      <div class="reveal-flash" id="reveal-flash" aria-hidden="true"></div>
+      <div class="reveal-rays" aria-hidden="true"></div>
+      <canvas class="summon-vfx" id="summon-vfx" aria-hidden="true"></canvas>
+      <div class="celestial-array" id="celestial-array" aria-hidden="true">
+        <svg viewBox="0 0 500 500" fill="none">
+          <circle cx="250" cy="250" r="220" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 10"/>
+          <circle cx="250" cy="250" r="190" stroke="currentColor" stroke-width="1" opacity=".7"/>
+          <circle cx="250" cy="250" r="130" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="250" cy="250" r="76" stroke="currentColor" stroke-width=".9" stroke-dasharray="1 7"/>
+          <path d="M250 15v52M250 433v52M15 250h52M433 250h52" stroke="currentColor" stroke-width="2"/>
+          <g stroke="currentColor" stroke-width="1.5" opacity=".9">
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4"/>
+            <path d="M461 250c-22-28-12-60 14-63 2-28 33-37 47-14" transform="translate(-22 0)" opacity="0"/>
+          </g>
+          <g stroke="currentColor" stroke-width="1.5" opacity=".85">
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4" transform="rotate(45 250 250)"/>
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4" transform="rotate(90 250 250)"/>
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4" transform="rotate(135 250 250)"/>
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4" transform="rotate(180 250 250)"/>
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4" transform="rotate(225 250 250)"/>
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4" transform="rotate(270 250 250)"/>
+            <path d="M250 39c-28-22-60-12-63 14-28 2-37 33-14 47 14 9 31 7 42-5 10-11 21-11 35-4" transform="rotate(315 250 250)"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="250" cy="30" r="4"/><circle cx="470" cy="250" r="4"/><circle cx="250" cy="470" r="4"/><circle cx="30" cy="250" r="4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="summon-ritual" aria-hidden="true">
+        <div class="void-warp"></div>
+        <div class="rune-array rune-array--outer">
+          <div class="rune-disc">
+            <span class="rune-ring rune-ring--outer"></span>
+            <span class="rune-ring rune-ring--mid"></span>
+            <span class="rune-ring rune-ring--inner"></span>
+            <span class="rune-ticks"></span>
+            <span class="rune-glow"></span>
+            <span class="rune-glyphs">
+              <span>天</span><span>地</span><span>风</span><span>雷</span><span>火</span><span>山</span><span>军</span><span>破</span>
+            </span>
+          </div>
+        </div>
+        <div class="rune-array rune-array--inner">
+          <div class="rune-disc">
+            <span class="rune-ring rune-ring--outer"></span>
+            <span class="rune-ring rune-ring--dashed"></span>
+            <span class="rune-ticks"></span>
+            <span class="rune-glyphs">
+              <span>乾</span><span>坤</span><span>离</span><span>坎</span>
+            </span>
+          </div>
+        </div>
+        <div class="ritual-seal"><span></span><span></span><i></i></div>
+        <div class="rift">
+          <span class="rift__halo"></span>
+          <span class="rift__edge"></span>
+          <span class="rift__core"></span>
+          <span class="rift__flare"></span>
+        </div>
+        <div class="light-pillar">
+          <span class="light-pillar__aura"></span>
+          <span class="light-pillar__beam light-pillar__beam--gold"></span>
+          <span class="light-pillar__beam light-pillar__beam--blue"></span>
+          <span class="light-pillar__core"></span>
+        </div>
+      </div>
+      <div class="gold-convergence" aria-hidden="true"></div>
+      <div class="shockwave" aria-hidden="true"></div>
+      <div class="shockwave shockwave--blue" aria-hidden="true"></div>
+      <div class="shockwave shockwave--wide" aria-hidden="true"></div>
+      <div class="phoenix-halo" id="phoenix-halo" aria-hidden="true"></div>
+      <div class="cinematic-flash" aria-hidden="true"></div>
+      <div class="reveal-particles" id="reveal-particles" aria-hidden="true"></div>
+      <div class="reveal-label" id="reveal-label"></div>
+      <div class="hero-reveal" id="hero-reveal"></div>
+      <button class="skip-reveal-btn" id="show-all" type="button">展开全部 <span>▶</span></button>
+    </div>
+
+    <div class="results-stage" id="results-stage" hidden>
+      <div class="results-head">
+        <div><span class="eyebrow">DRAW COMPLETE</span><h2 id="results-title">点将结果</h2></div>
+        <div class="results-xp"><span>点将经验</span><b id="results-xp">+0</b></div>
+      </div>
+      <div class="results-grid" id="results-grid"></div>
+      <div class="results-summary" id="results-summary"></div>
+      <div class="results-actions">
+        <button class="result-again-btn" id="draw-again" type="button">再来一包 <span id="again-cost">◆ 9</span></button>
+        <button class="result-confirm-btn" id="results-confirm" type="button">收入麾下</button>
+      </div>
+    </div>
+
+    <div class="levelup-banner" id="levelup-banner" hidden>
+      <span class="levelup-banner__rays" aria-hidden="true"></span>
+      <small>LEVEL UP!</small>
+      <strong>点将台 Lv.<span id="levelup-value">2</span></strong>
+      <p>奖励虎符 <b id="levelup-reward">+2</b></p>
+    </div>
+  </section>
+
+  <div class="modal-scrim" id="modal-scrim" hidden></div>
+  <section class="general-modal" id="general-modal" role="dialog" aria-modal="true" aria-labelledby="general-modal-title" hidden>
+    <button class="modal-close" id="general-modal-close" type="button" aria-label="关闭武将详情">×</button>
+    <div class="general-modal__art" id="general-modal-art"></div>
+    <div class="general-modal__copy">
+      <div class="general-modal__rank" id="general-modal-rank">神</div>
+      <span class="eyebrow" id="general-modal-faction">群 · 无双</span>
+      <h2 id="general-modal-title">吕布</h2>
+      <p class="general-modal__title" id="general-modal-epithet">人中吕布，马中赤兔</p>
+      <div class="general-modal__stars" id="general-modal-stars">★</div>
+      <div class="grade-gallery" id="grade-gallery" aria-label="四阶立绘鉴赏"><span>立绘鉴赏</span><button type="button" data-grade="R">凡</button><button type="button" data-grade="SR">极品</button><button type="button" data-grade="SSR">仙品</button><button type="button" data-grade="UR">神</button></div>
+      <p class="general-modal__lore" id="general-modal-lore"></p>
+      <div class="general-modal__stats">
+        <div><small>阵营</small><b id="general-modal-faction-stat">群</b></div>
+        <div><small>兵种</small><b id="general-modal-role">猛将</b></div>
+        <div><small>重复</small><b id="general-modal-dup">0 次</b></div>
+      </div>
+      <blockquote id="general-modal-quote">“布，天下无双。”</blockquote>
+    </div>
+  </section>
+
+  <section class="rates-modal" id="rates-modal" role="dialog" aria-modal="true" aria-labelledby="rates-modal-title" hidden>
+    <button class="modal-close" id="rates-modal-close" type="button" aria-label="关闭概率说明">×</button>
+    <span class="eyebrow">DROP RATES</span>
+    <h2 id="rates-modal-title">点将概率</h2>
+    <p>十连必得极品卡或以上。连续 90 抽未获得神卡时，第 90 抽必得神卡。</p>
+    <div class="rates-list">
+      <div class="rates-row rates-row--ur"><b>神卡</b><span>0.8%</span><small>无双神将</small></div>
+      <div class="rates-row rates-row--ssr"><b>仙品卡</b><span>8.2%</span><small>名震天下</small></div>
+      <div class="rates-row rates-row--sr"><b>极品卡</b><span>31%</span><small>一方豪杰</small></div>
+      <div class="rates-row rates-row--r"><b>凡卡</b><span>60%</span><small>乱世群雄</small></div>
+    </div>
+    <div class="rates-notes">
+      <p><b>重复武将</b><span>重复抽到会转化为将魂，并累积星级。重复也能让你变强。</span></p>
+      <p><b>等级奖励</b><span>每次点将获得经验，升级时额外奖励虎符。</span></p>
+    </div>
+    <button class="modal-confirm" id="rates-confirm" type="button">知道了</button>
+  </section>
+
+
+  <section class="supply-modal" id="supply-modal" role="dialog" aria-modal="true" aria-labelledby="supply-title" hidden>
+    <button class="modal-close" id="supply-close" type="button" aria-label="关闭军需补给站">×</button>
+    <span class="eyebrow">SUPPLY STATION</span>
+    <h2 id="supply-title">军需补给</h2>
+    <p class="supply-lead">虎符会随时间自动恢复。没有虎符时，也可以领取每日军饷与军报补给。</p>
+    <div class="supply-status">
+      <div class="supply-status__coin"><span>◆</span><b id="supply-current">120</b><small>/ <span id="supply-cap">120</span></small></div>
+      <div class="supply-status__regen"><span>自动恢复</span><b id="supply-regen">已满</b><div class="supply-progress"><i id="supply-progress-fill"></i></div></div>
+    </div>
+    <div class="supply-options">
+      <button class="supply-option supply-option--daily" id="claim-daily" type="button">
+        <span class="supply-option__icon">令</span>
+        <span><small>每日军饷</small><b>虎符 +20</b><em id="daily-status">今日可领取</em></span>
+        <i>›</i>
+      </button>
+      <button class="supply-option supply-option--report" id="claim-report" type="button">
+        <span class="supply-option__icon">报</span>
+        <span><small>观看军报送补给</small><b>虎符 +10</b><em id="report-status">可以领取</em></span>
+        <i>›</i>
+      </button>
+    </div>
+    <div class="supply-tip">
+      <span>✦ 点将台每升 1 级，额外奖励 2 枚虎符。</span>
+      <span>✦ 演示版每 3 分钟恢复 1 枚，正式版可接入广告或内购。</span>
+    </div>
+    <button class="modal-confirm" id="supply-confirm" type="button">继续点将</button>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="install-hint" id="install-hint" hidden>
+    <span>安装到安卓桌面</span>
+    <button type="button" id="install-dismiss">知道了</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Android generated output
+android/assets/www/
+android/build/
+android/**/*.apk
+android/**/*.apk.idsig
+*.keystore
+
+# Local builds and release artifacts
+dist/
+SanguoDraw-*.apk
+
+# Temp and preview artifacts
+tmp/
+.tmp/
+preview-*/
+vfx-preview/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
