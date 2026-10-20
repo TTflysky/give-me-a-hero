@@ -1,9 +1,9 @@
 {
-    "versionCode":  7,
-    "versionName":  "1.2.3",
+    "versionCode":  8,
+    "versionName":  "1.2.4",
     "minAppVersionCode":  2,
-    "publishedAt":  "2026-10-20T14:24:30.8380664Z",
+    "publishedAt":  "2026-10-20T14:32:32.1763838Z",
     "zipUrl":  "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
-    "sha256":  "47cc17e35462f285752a9ff6eb4ba7e26f2629db59e2ed48deee4dbe1926125a",
-    "notes":  "fix: bust WebView cache with versioned asset URLs so hot update actually applies; perf: static card borders, no per-card filter animations"
+    "sha256":  "fe9a5df8590879646a12f82af23534da5f9bea3f32e0c42f60625e5dd05b12c1",
+    "notes":  "perf: remove per-frame blur/drop-shadow keyframe interpolation in summon VFX; hide redundant inline SVG under card art"
 }

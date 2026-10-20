@@ -845,6 +845,10 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 .card-art { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .card-art__fallback, .card-art__fill, .card-art__image { position: absolute; inset: 0; }
 .card-art__fill { display: none; background-position: center; background-size: cover; }
+/* PERF: 有立绘图时隐藏内联 SVG 兜底层。每张卡的 SVG 含数十条 path + 渐变 + pattern，
+   按卡片实际像素光栅化后单张可达十几 MB 纹理；十连结果页 10 张卡就是 10 份。
+   立绘缺失(variant 缺失)时仍保留兜底。 */
+.card-art:not(.is-variant-missing) .card-art__fallback { display: none; }
 .card-art__fallback svg { display: block; width: 100%; height: 100%; }
 .card-art__image {
   background-position: center top;
@@ -1144,23 +1148,23 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 .summon-ritual.is-bursting .light-pillar { animation: light-pillar-burst 1.65s cubic-bezier(.16, .72, .16, 1) forwards; }
 
 @keyframes ritual-mist { from { transform: translate3d(-2%, 1%, 0) scale(.98); opacity: .5; } to { transform: translate3d(2%, -2%, 0) scale(1.06); opacity: .8; } }
-@keyframes void-warp-drift { from { transform: scale(1) rotate(-1deg); filter: blur(3px) hue-rotate(0deg); } to { transform: scale(1.045) rotate(1deg); filter: blur(5px) hue-rotate(9deg); } }
+@keyframes void-warp-drift { from { transform: scale(1) rotate(-1deg); } to { transform: scale(1.045) rotate(1deg); } }
 @keyframes ritual-array-arrive {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.28) rotate(-34deg); filter: blur(12px) brightness(.25); }
-  58% { opacity: .98; filter: blur(0) brightness(1.15); }
-  100% { opacity: .88; transform: translate(-50%, -50%) scale(1) rotate(0deg); filter: blur(0) brightness(1); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.28) rotate(-34deg); filter: brightness(.25); }
+  58% { opacity: .98; filter: brightness(1.15); }
+  100% { opacity: .88; transform: translate(-50%, -50%) scale(1) rotate(0deg); filter: brightness(1); }
 }
-@keyframes ritual-array-breathe { 50% { filter: brightness(1.18) drop-shadow(0 0 18px rgba(255, 210, 101, .24)); } }
+@keyframes ritual-array-breathe { 50% { filter: brightness(1.18); } }
 @keyframes rune-array-spin { to { transform: rotate(360deg); } }
 @keyframes rune-glow-pulse { from { opacity: .55; } to { opacity: 1; filter: brightness(1.25); } }
-@keyframes rune-array-release { 0% { opacity: .9; transform: translate(-50%, -50%) scale(1); filter: blur(0) brightness(1.1); } 42% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); filter: blur(0) brightness(1.65); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.38); filter: blur(8px) brightness(2.2); } }
+@keyframes rune-array-release { 0% { opacity: .9; transform: translate(-50%, -50%) scale(1); filter: brightness(1.1); } 42% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); filter: brightness(1.65); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.38); filter: brightness(2.2); } }
 @keyframes seal-ring-spin { to { transform: rotate(360deg); } }
 @keyframes ritual-seal-awaken {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.36) rotate(-38deg); }
   62% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(4deg); }
   100% { opacity: .84; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
 }
-@keyframes ritual-seal-collapse { 0% { opacity: .9; transform: translate(-50%, -50%) scale(1) rotate(0); } 45% { opacity: 1; transform: translate(-50%, -50%) scale(1.16) rotate(18deg); filter: brightness(2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(55deg); filter: blur(7px) brightness(2.6); } }
+@keyframes ritual-seal-collapse { 0% { opacity: .9; transform: translate(-50%, -50%) scale(1) rotate(0); } 45% { opacity: 1; transform: translate(-50%, -50%) scale(1.16) rotate(18deg); filter: brightness(2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(55deg); filter: brightness(2.6); } }
 @keyframes rift-flare-pulse { from { opacity: .38; transform: translate(-50%, -50%) scale(.72); } to { opacity: .86; transform: translate(-50%, -50%) scale(1.3); } }
 @keyframes rift-awaken {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.12) scaleY(.5); filter: brightness(.5); }
@@ -1172,14 +1176,14 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
   0% { opacity: .92; transform: translate(-50%, -50%) scale(1.04) scaleY(1.08); filter: brightness(1.45); }
   20% { opacity: 1; transform: translate(-50%, -50%) scale(1.13) scaleY(1.35); filter: brightness(2.3); }
   48% { opacity: 1; transform: translate(-50%, -50%) scale(.85) scaleY(8.5); filter: brightness(2.8); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(.18) scaleY(24); filter: blur(3px) brightness(3.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.18) scaleY(24); filter: brightness(3.4); }
 }
 @keyframes light-pillar-burst {
   0% { opacity: .12; transform: translateX(-50%) scaleX(.16); filter: brightness(.7); }
   13% { opacity: 1; transform: translateX(-50%) scaleX(.75); filter: brightness(2.2); }
   36% { opacity: .78; transform: translateX(-50%) scaleX(1.18); filter: brightness(1.4); }
   72% { opacity: .24; transform: translateX(-50%) scaleX(1.65); filter: brightness(1.1); }
-  100% { opacity: 0; transform: translateX(-50%) scaleX(2.15); filter: blur(7px) brightness(.9); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(2.15); filter: brightness(.9); }
 }
 
 .celestial-array {
@@ -1192,7 +1196,8 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 .reveal-stage.is-cinematic .celestial-array { animation: array-arrive 1.7s .1s cubic-bezier(.16, .8, .2, 1) forwards, array-breathe 3.6s 1.8s ease-in-out infinite; }
 .reveal-stage.is-cinematic .celestial-array svg { animation: array-rotate 26s linear infinite; }
 @keyframes array-arrive { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.32) rotate(-18deg); } 60% { opacity: 1; } 100% { opacity: .92; transform: translate(-50%, -50%) scale(1) rotate(0deg); } }
-@keyframes array-breathe { 50% { filter: drop-shadow(0 0 18px rgba(255, 220, 119, .78)) drop-shadow(0 0 64px rgba(245, 160, 44, .28)); } }
+/* PERF: 呼吸只改透明度。原先两个 drop-shadow（18px / 64px）逐帧重算模糊，是演出掉帧大户。 */
+@keyframes array-breathe { 50% { opacity: .78; } }
 @keyframes array-rotate { to { transform: rotate(360deg); } }
 .gold-convergence {
   position: absolute; z-index: 2; top: 46%; left: 50%; width: min(72vw, 330px); aspect-ratio: 1; border-radius: 50%;

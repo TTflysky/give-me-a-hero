@@ -68,7 +68,14 @@ public class MainActivity extends Activity {
             public void run() { hideSystemUi(); }
         });
         int activeVersion = hotUpdateManager.getActiveVersionCode();
-        webView.loadUrl("file:///android_asset/www/index.html?android=1&hot=" + activeVersion);
+        // 热更新落地修复：shouldInterceptRequest 在 Chromium WebView 里对 file:// 并不可靠，
+        // 导致版本号变了但资源仍是 APK 内置的旧文件。改为直接把加载根目录指向已解压的热更新目录；
+        // 没有可用热更新时回退到 APK 内置 assets。
+        java.io.File hotRoot = hotUpdateManager.getActiveRoot();
+        String baseUrl = hotRoot != null
+                ? "file://" + hotRoot.getAbsolutePath()
+                : "file:///android_asset/www";
+        webView.loadUrl(baseUrl + "/index.html?android=1&hot=" + activeVersion);
 
         HotUpdateManager.Callback callback = createUpdateCallback();
         webView.postDelayed(new Runnable() {
