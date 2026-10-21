@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$VersionCode = 15,
     [string]$VersionName = '1.3.5',
     [string]$Notes = '召唤改为特效先行、高潮后翻牌；修复热更新资源路由；固定基础稀有度防升格；测试期虎符无限'
