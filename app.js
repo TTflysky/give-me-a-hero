@@ -3,8 +3,8 @@
 /* 三国点将录 — mobile-first gacha demo */
 
 const STORAGE_KEY = 'sanguo-draw-demo-v2';
-const APP_VERSION = '1.3.3';
-const APP_BUILD = 13;
+const APP_VERSION = '1.3.4';
+const APP_BUILD = 14;
 
 // 测试期开关：虎符不消耗，可连续点将；正式上线前改为 false 即恢复默认经济系统。
 const TEST_MODE = true;
@@ -17,6 +17,9 @@ function rankLabel(rank) { return RANK_LABEL[rank] || rank; }
 const RANK_SOUL = { R: 5, SR: 12, SSR: 28, UR: 60 };
 const DRAW_COST = { one: 1, ten: 9 };
 const DRAW_RATES = { UR: 0.10, SSR: 0.90, SR: 5, R: 94 };
+const VIDEO_BURST_AT_MS = 2050;
+const VIDEO_REVEAL_AT_MS = 2350;
+const VIDEO_RESULTS_AT_MS = 5600;
 const REGEN_INTERVAL = 3 * 60 * 1000;
 const REGEN_CAP = 120;
 const DAILY_SUPPLY = 20;
@@ -1356,10 +1359,17 @@ function showReveal() {
       const playing = dom.summonVideo.play();
       if (playing && playing.catch) playing.catch(() => {});
     } catch (_) {}
-    requestAnimationFrame(() => dom.revealStage.classList.add("is-revealed"));
-    playReveal(rank);
-    vibrate(rank === "UR" ? [35, 55, 90, 45, 130] : rank === "SSR" ? [25, 45, 65] : 18);
-    revealTimer = window.setTimeout(showResults, 4600);
+    // 视频先推进到光柱爆发，再让卡牌从光中翻出；卡牌在此之前保持隐藏。
+    queueVfx(() => {
+      dom.revealStage.classList.add("is-bursting");
+      playBurst(rank);
+      vibrate(rank === "UR" ? [35, 55, 90, 45, 130] : rank === "SSR" ? [25, 45, 65] : 18);
+    }, VIDEO_BURST_AT_MS);
+    queueVfx(() => {
+      dom.revealStage.classList.add("is-revealed");
+      playReveal(rank);
+    }, VIDEO_REVEAL_AT_MS);
+    revealTimer = window.setTimeout(showResults, VIDEO_RESULTS_AT_MS);
     return;
   }
 
@@ -1383,12 +1393,15 @@ function showReveal() {
     }, 2320);
     revealTimer = window.setTimeout(showResults, 6500);
   } else {
-    requestAnimationFrame(() => {
-      dom.revealStage.classList.add("is-revealed", "is-bursting");
-    });
-    playReveal(rank);
+    // 视频不可用时也先播放爆发闪光，再揭晓卡牌。
+    dom.revealStage.classList.add("is-bursting");
+    playBurst(rank);
     vibrate(18);
-    revealTimer = window.setTimeout(showResults, 1900);
+    queueVfx(() => {
+      dom.revealStage.classList.add("is-revealed");
+      playReveal(rank);
+    }, 260);
+    revealTimer = window.setTimeout(showResults, 2200);
   }
 }
 

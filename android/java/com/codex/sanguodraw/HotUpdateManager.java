@@ -69,6 +69,12 @@ final class HotUpdateManager {
     int getActiveVersionCode() {
         int version = storedActiveVersionCode();
         if (version <= 0 || !isHotUpdateComplete(versionDir(version))) return 0;
+        try {
+            // 安装新版 APK 后优先使用 APK 内置资源，避免同版本或旧热更新继续覆盖。
+            if (version <= installedVersionCode()) return 0;
+        } catch (Exception ignored) {
+            // 包信息读取失败时保持现有安全校验结果。
+        }
         return version;
     }
 

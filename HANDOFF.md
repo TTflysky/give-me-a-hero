@@ -2,8 +2,8 @@
 
 > 更新时间：2026-10-21
 > 工作区：`D:\codex 做小游戏\sanguo-draw`
-> 源码 / APK：`v1.3.3` / versionCode `13`
-> 热更新：`v1.3.4` / versionCode `14`，最低 APK `13`
+> 源码 / APK：`v1.3.4` / versionCode `14`
+> 热更新：`v1.3.5` / versionCode `15`，最低 APK `14`
 
 ## 本次卡顿根因
 
@@ -31,7 +31,7 @@ APK 内置的同一批资源经 CDP 验证正常。
 - 解压新热更新后，递归从 APK `assets/www/assets/*` 补齐缺失文件。
 - 不覆盖热更新 ZIP 中自带的同名新资源。
 - 损坏版本不再显示为已启用。
-- `minAppVersionCode` 提升到 `13`，旧 APK 不会误收依赖新原生代码的更新。
+- `minAppVersionCode` 提升到 `14`，旧 APK 不会误收依赖新原生代码的更新。
 
 ### 网页与游戏
 
@@ -43,7 +43,7 @@ APK 内置的同一批资源经 CDP 验证正常。
 - 未获得武将仍完全神秘化，不泄露姓名、立绘、阵营、称号或列传。
 - 视频就绪时只使用硬件解码视频，不启动 Canvas/CSS 重型光效。
 - 进入结果页、跳过演出、关闭抽卡时暂停并复位视频。
-- CSS/JS 查询版本统一为 `1.3.3`，Service Worker 缓存同步升级。
+- CSS/JS 查询版本统一为 `1.3.4`，Service Worker 缓存同步升级。
 
 ## 关键文件
 
@@ -66,7 +66,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1
 预期产物：
 
 ```text
-dist\给我一个英雄吧-v1.3.3.apk
+dist\给我一个英雄吧-v1.3.4.apk
 dist\SanguoDraw-debug.apk
 ```
 
@@ -74,7 +74,7 @@ dist\SanguoDraw-debug.apk
 
 ```powershell
 D:\android-sdk\platform-tools\adb.exe install -r `
-  "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.3.apk"
+  "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.4.apk"
 ```
 
 ## 真机验收结果（2026-10-21）
@@ -82,7 +82,7 @@ D:\android-sdk\platform-tools\adb.exe install -r `
 设备：`HUAWEI ALN-AL00` / `2VD0224130000177`
 安装方式：`adb install -r`，未清数据。
 
-### APK `v1.3.3` / versionCode `13`
+### APK `v1.3.4` / versionCode `14`
 
 - 首次启动自动拒绝损坏的 `hotupdate/v12`，加载 `file:///android_asset/www/index.html?android=1&hot=0`。
 - 人物图：`lubu-god.webp` 为 `640×960`；缩略图为 `256×384`。
@@ -93,18 +93,18 @@ D:\android-sdk\platform-tools\adb.exe install -r `
 - 稀有度固定为基础品阶；5 星重复卡仍显示原品阶。
 - 武将录锁定卡全部只显示“？ / 未识之将”，不含姓名、立绘、阵营或列传。
 
-### 热更新 `v1.3.4` / versionCode `14`
+### 热更新 `v1.3.5` / versionCode `15`
 
 - 公网清单与 ZIP 均从 Gitee 返回 `200`，远端 ZIP SHA-256 匹配。
-- 游戏内下载成功，状态显示“v1.3.4 已下载，下次启动生效”。
+- 游戏内下载成功，状态显示“v1.3.5 已下载，下次启动生效”。
 - 重启后加载：
 
 ```text
-file:///data/user/0/com.codex.sanguodraw/files/hotupdate/v14/index.html?android=1&hot=14
+file:///data/user/0/com.codex.sanguodraw/files/hotupdate/v15/index.html?android=1&hot=15
 ```
 
 - 热更新目录内人物图、缩略图、字体、视频均由 APK 自动补齐。
-- 热更新视频：`readyState=4`，路径为 `hotupdate/v14/assets/vfx/summon-bg.mp4`。
+- 热更新视频：`readyState=4`，路径为 `hotupdate/v15/assets/vfx/summon-bg.mp4`。
 - 十连演出：`.is-video-mode=true`、`.is-cinematic=false`、Canvas `display:none`。
 - 热更新后十连实测为 10 张 R，视频结束正常切换结果页。
 - 重启前后存档一致：`totalPulls=224`、`owned=31`、`currency=120`、`pity=67`。
@@ -120,10 +120,10 @@ file:///data/user/0/com.codex.sanguodraw/files/hotupdate/v14/index.html?android=
 ## 验收截图
 
 ```text
-screen-v1.3.3.png
-screen-v1.3.3-video.png
-screen-v1.3.4-results-fresh.png
-screen-v1.3.3-collection.png
-screen-v1.3.4-hot-update.png
-screen-v1.3.4-contact-sheet.jpg
+screen-v1.3.4.png
+screen-v1.3.4-video.png
+screen-v1.3.5-results-fresh.png
+screen-v1.3.4-collection.png
+screen-v1.3.5-hot-update.png
+screen-v1.3.5-contact-sheet.jpg
 ```

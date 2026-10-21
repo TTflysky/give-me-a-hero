@@ -1,8 +1,8 @@
 # Android 热更新说明
 
-当前 APK：`v1.3.3` / versionCode `13`
-当前热更新：`v1.3.4` / versionCode `14`
-最低兼容 APK：versionCode `13`
+当前 APK：`v1.3.4` / versionCode `14`
+当前热更新：`v1.3.5` / versionCode `15`
+最低兼容 APK：versionCode `14`
 
 ## 加载方式
 
@@ -52,13 +52,13 @@ assets/ui/parchment-dark.jpg
 
 ```json
 {
-  "versionCode": 14,
-  "versionName": "1.3.4",
-  "minAppVersionCode": 13,
+  "versionCode": 15,
+  "versionName": "1.3.5",
+  "minAppVersionCode": 14,
   "publishedAt": "2026-10-21T00:00:00Z",
   "zipUrl": "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
   "sha256": "下载包的 SHA-256",
-  "notes": "修复热更新资源路由；补齐人物图与召唤视频；固定基础稀有度防误升格；测试期虎符无限"
+  "notes": "召唤改为特效先行、高潮后翻牌；修复热更新资源路由；固定基础稀有度防升格；测试期虎符无限"
 }
 ```
 
@@ -91,22 +91,22 @@ assets/ui/parchment-dark.jpg
 常见状态：
 
 - `正在检查 Gitee…`
-- `已是最新版本 v1.3.4`
-- `v1.3.4 已下载，下次启动生效`
+- `已是最新版本 v1.3.5`
+- `v1.3.5 已下载，下次启动生效`
 - `热更新失败：<原因>`
 
-生效后 `CLIENT` 会显示“热更新 1.3.4”。
+生效后 `CLIENT` 会显示“热更新 1.3.5”。
 
 ## 发布新热更新
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 `
-  -VersionCode 14 `
-  -VersionName 1.3.4 `
-  -Notes "修复热更新资源路由；补齐人物图与召唤视频；固定基础稀有度防误升格；测试期虎符无限"
+  -VersionCode 15 `
+  -VersionName 1.3.5 `
+  -Notes "召唤改为特效先行、高潮后翻牌；修复热更新资源路由；固定基础稀有度防升格；测试期虎符无限"
 
 git add update
-git commit -m "release: hot update v1.3.4"
+git commit -m "release: hot update v1.3.5"
 git push origin main
 ```
 

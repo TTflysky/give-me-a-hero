@@ -3,39 +3,39 @@
 手机竖屏优先的三国题材抽卡小游戏。厚卡面、开包演出、仙侠仪式召唤、48 位武将 × 4 档立绘，并带有 Android 原生热更新。
 
 - Gitee：<https://gitee.com/tang-changxu/give-me-a-hero>
-- 当前源码 / APK 版本：`v1.3.3`（versionCode 13）
-- 在线热更新：`v1.3.4`（versionCode 14，最低 APK 13）
+- 当前源码 / APK 版本：`v1.3.4`（versionCode 14）
+- 在线热更新：`v1.3.5`（versionCode 15，最低 APK 14）
 - Android 最低版本：Android 7.0（API 24）
 - 目标 SDK：35
 
 ![演出总览](docs/screenshots/overview-contact-sheet.jpg)
 
-![v1.3.4 真机验收](docs/screenshots/v1.3.4-device.jpg)
+![v1.3.5 真机验收](docs/screenshots/v1.3.5-device.jpg)
 
 ## 安装 APK
 
 本地构建产物：
 
 ```text
-D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.3.apk
+D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.4.apk
 ```
 
 安装命令：
 
 ```powershell
-D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.3.apk"
+D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.4.apk"
 ```
 
 也可以把 APK 发到手机后直接安装。安装包使用本地 debug keystore 签名，适合真机测试，不作为正式商店签名。
 
 ## 热更新
 
-安装 `v1.3.3` 后：
+安装 `v1.3.4` 后：
 
 1. 首次联网启动会在后台检查 Gitee 上的更新清单。
 2. 下载 `update/web-update.zip`，校验 SHA-256 后解压到应用私有目录，并从 APK 自动补齐缺失的图片、视频、字体等资源。
 3. 状态面板会显示“已下载，下次启动生效”。
-4. 再次启动时自动加载 `v1.3.4`，无需重新安装 APK。
+4. 再次启动时自动加载 `v1.3.5`，无需重新安装 APK。
 
 游戏内入口：首页 → 虎符 → 军需补给站 → “检查热更新”。
 
@@ -105,9 +105,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1
 ## 发布热更新
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 -VersionCode 14 -VersionName 1.3.4 -Notes "修复热更新资源路由；补齐人物图与召唤视频；固定基础稀有度防误升格；测试期虎符无限"
+powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 -VersionCode 15 -VersionName 1.3.5 -Notes "召唤改为特效先行、高潮后翻牌；修复热更新资源路由；固定基础稀有度防升格；测试期虎符无限"
 git add update
-git commit -m "release: hot update v1.3.4"
+git commit -m "release: hot update v1.3.5"
 git push
 ```
 
@@ -147,8 +147,8 @@ HOT_UPDATE.md                  热更新文档
 
 已在 `HUAWEI ALN-AL00` 上通过 `adb install -r` 覆盖安装，未清存档：
 
-- APK `v1.3.3` 正常启动，损坏的 `hotupdate/v12` 被自动拒绝。
-- 热更新下载 `v1.3.4` 后重启生效，人物图、视频、字体均完整。
+- APK `v1.3.4` 正常启动，损坏的 `hotupdate/v12` 被自动拒绝。
+- 热更新下载 `v1.3.5` 后重启生效，人物图、视频、字体均完整。
 - 十连使用硬件解码视频，Canvas 光效关闭，不再触发重型演出。
 - 测试期虎符显示 `∞`，单抽、十连、再来一包均不扣虎符。
 - 未获得武将全部保持问号；低级卡不会因重复星级升格成稀有卡。

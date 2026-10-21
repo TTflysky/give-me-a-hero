@@ -1444,6 +1444,23 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 }
 /* 视频模式下卡面与文字整体上移一点：底部大按钮+文字让视觉重心偏低。 */
 .reveal-stage.is-video-mode { padding-bottom: 13%; }
+/* 特效先行：视频爆发前不显示牌背或牌面，揭晓时才从光柱中浮现。 */
+.reveal-stage.is-video-mode .hero-reveal {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(42px) scale(.78);
+  filter: blur(9px) brightness(1.35);
+  transition:
+    opacity .38s ease,
+    transform .78s cubic-bezier(.16, .78, .18, 1),
+    filter .58s ease;
+}
+.reveal-stage.is-video-mode.is-revealed .hero-reveal {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  filter: blur(0) brightness(1);
+}
 .reveal-stage.is-video-mode .reveal-label,
 .reveal-stage.is-video-mode .hero-reveal,
 .reveal-stage.is-video-mode .skip-reveal-btn {
