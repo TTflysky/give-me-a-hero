@@ -38,6 +38,16 @@ final class HotUpdateManager {
     private static final long AUTO_CHECK_INTERVAL_MS = 5L * 60L * 1000L;
     private static final int MAX_MANIFEST_BYTES = 256 * 1024;
     private static final long MAX_ZIP_BYTES = 30L * 1024L * 1024L;
+    private static final String[] REQUIRED_HOT_ASSETS = {
+            "index.html",
+            "app.js",
+            "styles.css",
+            "assets/vfx/summon-bg.mp4",
+            "assets/cards/lubu-god.webp",
+            "assets/cards/thumbs/lubu-god.webp",
+            "assets/fonts/wenkai-subset.woff2",
+            "assets/ui/parchment-dark.jpg"
+    };
 
     interface Callback {
         void onStatus(String message);
@@ -57,18 +67,31 @@ final class HotUpdateManager {
     }
 
     int getActiveVersionCode() {
-        return prefs.getInt("active_version_code", 0);
+        int version = storedActiveVersionCode();
+        if (version <= 0 || !isHotUpdateComplete(versionDir(version))) return 0;
+        return version;
     }
 
     String getActiveVersionName() {
-        return prefs.getString("active_version_name", "");
+        return getActiveVersionCode() > 0 ? prefs.getString("active_version_name", "") : "";
     }
 
     File getActiveRoot() {
         int version = getActiveVersionCode();
-        if (version <= 0) return null;
-        File root = versionDir(version);
-        return new File(root, "index.html").isFile() ? root : null;
+        return version > 0 ? versionDir(version) : null;
+    }
+
+    private int storedActiveVersionCode() {
+        return prefs.getInt("active_version_code", 0);
+    }
+
+    private static boolean isHotUpdateComplete(File root) {
+        if (root == null || !root.isDirectory()) return false;
+        for (String relativePath : REQUIRED_HOT_ASSETS) {
+            File required = new File(root, relativePath);
+            if (!required.isFile() || required.length() <= 0L) return false;
+        }
+        return true;
     }
 
     WebResourceResponse interceptRequest(Uri uri) {
@@ -153,7 +176,10 @@ final class HotUpdateManager {
             deleteRecursive(staging);
             if (!staging.mkdirs() && !staging.isDirectory()) throw new IOException("无法创建热更新目录");
             extractZip(tempZip, staging);
-            if (!new File(staging, "index.html").isFile()) throw new IOException("热更新缺少 index.html");
+            // 热更新 ZIP 只携带网页脚本；人物图、视频、字体等大资源从当前 APK 补齐。
+            // 仅复制缺失文件，绝不覆盖更新包中的新版本资源。
+            copyMissingAssets("www/assets", new File(staging, "assets"));
+            if (!isHotUpdateComplete(staging)) throw new IOException("热更新资源不完整");
             deleteRecursive(target);
             if (!staging.renameTo(target)) throw new IOException("无法启用热更新");
             prefs.edit()
@@ -246,6 +272,35 @@ final class HotUpdateManager {
                     }
                 }
                 zip.closeEntry();
+            }
+        }
+    }
+
+    private void copyMissingAssets(String assetPath, File destination) throws IOException {
+        if (!destination.exists() && !destination.mkdirs() && !destination.isDirectory()) {
+            throw new IOException("无法创建热更新资源目录");
+        }
+        String[] children = context.getAssets().list(assetPath);
+        if (children == null) return;
+        for (String child : children) {
+            if (child == null || child.isEmpty()) continue;
+            String childAssetPath = assetPath + "/" + child;
+            File destinationChild = new File(destination, child);
+            String[] nested = context.getAssets().list(childAssetPath);
+            if (nested != null && nested.length > 0) {
+                if (destinationChild.exists() && !destinationChild.isDirectory()) continue;
+                copyMissingAssets(childAssetPath, destinationChild);
+            } else if (!destinationChild.exists()) {
+                File parent = destinationChild.getParentFile();
+                if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                    throw new IOException("无法创建热更新资源目录");
+                }
+                try (InputStream input = new BufferedInputStream(context.getAssets().open(childAssetPath));
+                     BufferedOutputStream output = new BufferedOutputStream(new FileOutputStream(destinationChild))) {
+                    byte[] buffer = new byte[16 * 1024];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                }
             }
         }
     }

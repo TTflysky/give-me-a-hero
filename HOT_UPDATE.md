@@ -1,30 +1,50 @@
 # Android 热更新说明
 
-本项目使用 Android 原生层下载并覆盖 Web 资源，不依赖 WebView 跨域，也不下载可执行 DEX/Native 代码。
+当前 APK：`v1.3.3` / versionCode `13`
+当前热更新：`v1.3.4` / versionCode `14`
+最低兼容 APK：versionCode `13`
 
-## 工作方式
+## 加载方式
 
-1. APK 启动后加载内置入口：
+1. APK 启动后先检查私有目录中是否存在完整的已启用热更新。
+2. 若存在且必需资源齐全，WebView 直接加载：
 
    ```text
-   file:///android_asset/www/index.html?android=1&hot=<activeVersion>
+   file://<应用私有目录>/hotupdate/v<versionCode>/index.html?android=1&hot=<versionCode>
    ```
 
-2. `HotUpdateManager` 在后台请求：
+3. 若热更新缺失资源、目录损坏或版本无效，立即回退到：
+
+   ```text
+   file:///android_asset/www/index.html?android=1&hot=0
+   ```
+
+4. 应用启动约 1.2 秒后，后台请求 Gitee 清单：
 
    ```text
    https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/update.json
    ```
 
-3. 如果清单版本高于 APK 版本或当前热更新版本，则下载 `web-update.zip`。
-4. 使用清单中的 SHA-256 校验下载包。
-5. 解压到应用私有目录 `files/hotupdate/v<versionCode>/`。
-6. 在同源 `file:///android_asset/www/` 请求上做拦截：
-   - 热更新目录存在同名文件时读取新文件；
-   - 不存在时回退到 APK 内置资源。
-7. 下次启动自动生效，不打断当前抽卡过程。
+5. 若远端版本更高，下载 `web-update.zip`，校验 SHA-256，解压到 `.staging-<code>`。
+6. 由于热更新 ZIP 只包含网页壳，原生层会从 APK 的 `assets/www/assets/*` 递归补齐缺少的图片、视频、字体和 UI 资源；已有文件不会被覆盖。
+7. 必需资源校验通过后才切换到新版本。下次启动生效，不打断当前抽卡流程。
 
-这样 `localStorage` 仍使用原来的 `file://` 存储域，不会因为切换资源目录而丢档。
+## 必需资源校验
+
+以下任一文件缺失或为空时，该热更新会被判定为损坏，不会启用：
+
+```text
+index.html
+app.js
+styles.css
+assets/vfx/summon-bg.mp4
+assets/cards/lubu-god.webp
+assets/cards/thumbs/lubu-god.webp
+assets/fonts/wenkai-subset.woff2
+assets/ui/parchment-dark.jpg
+```
+
+这防止出现“热更新版本已显示，但人物图和视频全部 404，随后回退重型特效导致卡顿频闪”的问题。
 
 ## 清单格式
 
@@ -32,21 +52,19 @@
 
 ```json
 {
-  "versionCode": 5,
-  "versionName": "1.2.1",
-  "minAppVersionCode": 2,
-  "publishedAt": "2026-10-20T13:40:13.4678892Z",
+  "versionCode": 14,
+  "versionName": "1.3.4",
+  "minAppVersionCode": 13,
+  "publishedAt": "2026-10-21T00:00:00Z",
   "zipUrl": "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
   "sha256": "下载包的 SHA-256",
-  "notes": "更新说明"
+  "notes": "修复热更新资源路由；补齐人物图与召唤视频；固定基础稀有度防误升格；测试期虎符无限"
 }
 ```
 
-字段说明：
-
 | 字段 | 作用 |
 |---|---|
-| `versionCode` | 热更新版本，必须大于当前生效版本 |
+| `versionCode` | 热更新版本，必须高于当前生效版本 |
 | `versionName` | 界面显示版本 |
 | `minAppVersionCode` | 允许接收该热更新的最低 APK 版本 |
 | `zipUrl` | 更新 ZIP 的 HTTPS 地址 |
@@ -61,65 +79,41 @@
 - 拒绝绝对路径和 `..` 目录穿越。
 - 每个文件必须落在热更新目录的 canonical path 内。
 - 只更新 Web 资源，不加载 DEX、SO 或任何原生可执行文件。
-- 热更新资源损坏或不存在时，启动阶段仍可回退到 APK 内置文件。
-- 旧热更新目录会在新版本启用后清理。
+- 旧热更新目录在新版本启用后清理。
+- 热更新加载 `file://` 页面时继续使用原存储域，不清空 `localStorage` 存档。
 
-## 游戏内状态
-
-入口：
+## 游戏内入口
 
 ```text
 首页 → 虎符 → 军需补给站 → 检查热更新
 ```
 
-状态：
+常见状态：
 
 - `正在检查 Gitee…`
-- `已是最新版本`
-- `v1.2.1 已下载，下次启动生效`
+- `已是最新版本 v1.3.4`
+- `v1.3.4 已下载，下次启动生效`
 - `热更新失败：<原因>`
 
-热更新生效后，`CLIENT` 一栏会显示“热更新 v1.2.1”。
+生效后 `CLIENT` 会显示“热更新 1.3.4”。
 
 ## 发布新热更新
 
-1. 修改 `index.html`、`app.js`、`styles.css` 等 Web 文件。
-2. 提升版本号并生成包：
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 `
-     -VersionCode 6 `
-     -VersionName 1.2.2 `
-     -Notes "本次更新说明"
-   ```
-
-3. 检查 `update\update.json` 中的版本、URL、SHA-256。
-4. 提交并推送：
-
-   ```powershell
-   git add update
-   git commit -m "release: hot update v1.2.2"
-   git push
-   ```
-
-5. 在浏览器或手机直接访问 raw 清单，确认 Gitee 能正常返回：
-
-   ```text
-   https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/update.json
-   ```
-
-6. 安装旧 APK 的玩家下次启动时会自动检查。
-
-## 当前演示版本
-
-- 安装包：`v1.2.0` / versionCode `4`
-- 在线热更新：`v1.2.1` / versionCode `5`
-- 第一次启动下载，第二次启动生效。
-
-## 重新构建 APK
-
-热更新只替换 Web 资源，不改变 Android 原生代码或权限。如果修改了 Java、Manifest、图标或新增原生能力，必须重新发 APK。
-
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 `
+  -VersionCode 14 `
+  -VersionName 1.3.4 `
+  -Notes "修复热更新资源路由；补齐人物图与召唤视频；固定基础稀有度防误升格；测试期虎符无限"
+
+git add update
+git commit -m "release: hot update v1.3.4"
+git push origin main
 ```
+
+发布后确认 Gitee raw 清单可访问：
+
+```text
+https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/update.json
+```
+
+修改 Java、Manifest、图标、权限或新增原生能力时，必须重新构建并安装 APK；热更新只能替换 Web 资源。

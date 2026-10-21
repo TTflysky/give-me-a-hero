@@ -1,4 +1,4 @@
-const CACHE = 'sanguo-draw-v22';
+const CACHE = 'sanguo-draw-v1.3.3';
 const SHELL = [
   './', './index.html', './styles.css', './theme-ornate.css', './app.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',

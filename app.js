@@ -3,8 +3,12 @@
 /* 三国点将录 — mobile-first gacha demo */
 
 const STORAGE_KEY = 'sanguo-draw-demo-v2';
-const APP_VERSION = '1.2.1';
-const APP_BUILD = 5;
+const APP_VERSION = '1.3.3';
+const APP_BUILD = 13;
+
+// 测试期开关：虎符不消耗，可连续点将；正式上线前改为 false 即恢复默认经济系统。
+const TEST_MODE = true;
+const INFINITE_CURRENCY = TEST_MODE;
 const RANK_VALUE = { R: 1, SR: 2, SSR: 3, UR: 4 };
 const RANK_COLOR = { R: '#74a9da', SR: '#75d3a0', SSR: '#f5c64c', UR: '#ffad45' };
 const RANK_LABEL = { R: '凡', SR: '极品', SSR: '仙品', UR: '神' };
@@ -12,7 +16,7 @@ const RANK_FULL = { R: '凡卡', SR: '极品卡', SSR: '仙品卡', UR: '神卡'
 function rankLabel(rank) { return RANK_LABEL[rank] || rank; }
 const RANK_SOUL = { R: 5, SR: 12, SSR: 28, UR: 60 };
 const DRAW_COST = { one: 1, ten: 9 };
-const DRAW_RATES = { UR: 0.15, SSR: 1.85, SR: 10, R: 88 };
+const DRAW_RATES = { UR: 0.10, SSR: 0.90, SR: 5, R: 94 };
 const REGEN_INTERVAL = 3 * 60 * 1000;
 const REGEN_CAP = 120;
 const DAILY_SUPPLY = 20;
@@ -540,7 +544,8 @@ function xpNeeded(level = state.level) { return 100 + (level - 1) * 60; }
 function ownedCount() { return CARD_POOL.filter(general => state.owned[general.id]?.count > 0).length; }
 function uid(prefix = 'g') { uidCounter += 1; return `${prefix}${uidCounter}`; }
 function starCount(count) { if (count >= 11) return 5; if (count >= 7) return 4; if (count >= 4) return 3; if (count >= 2) return 2; return 1; }
-function cardGrade(general, stars = 1) { const starGrade = stars >= 5 ? 'UR' : stars >= 4 ? 'SSR' : stars >= 2 ? 'SR' : 'R'; return RANK_VALUE[general.rank] >= RANK_VALUE[starGrade] ? general.rank : starGrade; }
+// 稀有度始终由卡池中的基础品阶决定；重复只提升星级，不能把凡卡伪装成神卡。
+function cardGrade(general) { return general.rank; }
 function rankClass(rank) { return rank.toLowerCase(); }
 function formatInt(number) { return new Intl.NumberFormat('en-US').format(number); }
 
@@ -714,7 +719,7 @@ const dom = {
 };
 
 function updateHeader() {
-  dom.coin.textContent = formatInt(state.currency);
+  dom.coin.textContent = INFINITE_CURRENCY ? '∞' : formatInt(state.currency);
   dom.levelValue.textContent = state.level;
   dom.xpCurrent.textContent = state.xp;
   dom.xpNeeded.textContent = xpNeeded();
@@ -725,7 +730,7 @@ function updateHeader() {
   dom.collectionCount.textContent = ownedCount();
   const totalLabel = document.querySelector('#collection-total');
   if (totalLabel) totalLabel.textContent = '/ ' + CARD_POOL.length;
-  document.getElementById('draw-ten').querySelector('.draw-button__ribbon').textContent = '十连 · 必得极品+';
+  document.getElementById('draw-ten').querySelector('.draw-button__ribbon').textContent = '十连 · 神将 90 抽保底';
   dom.soundToggle.classList.toggle('is-muted', !state.sound);
   dom.soundToggle.setAttribute('aria-pressed', String(state.sound));
   dom.soundToggle.setAttribute('aria-label', state.sound ? '关闭音效' : '开启音效');
@@ -744,7 +749,7 @@ function renderFeatured() {
     kicker.textContent = '无双神将 · 身份未明';
     title.innerHTML = '<small>神秘无双</small>？？？';
     copy.textContent = '点将之后，方可窥见真名。';
-    meta.innerHTML = '<span class="rank-badge rank-badge--mystery">?</span><span>神将合计 0.15%</span>';
+    meta.innerHTML = '<span class="rank-badge rank-badge--mystery">?</span><span>神将合计 0.10%</span>';
     stamp.textContent = '?';
     detail.disabled = true;
     detail.innerHTML = '尚未揭晓 <span>?</span>';
@@ -754,7 +759,7 @@ function renderFeatured() {
   kicker.textContent = '无双神将 · 已入麾下';
   title.innerHTML = '<small>人中吕布</small>吕布';
   copy.textContent = '马中赤兔，方天画戟。';
-  meta.innerHTML = '<span class="rank-badge rank-badge--ur">神</span><span>神将合计 0.15%</span>';
+  meta.innerHTML = '<span class="rank-badge rank-badge--ur">神</span><span>神将合计 0.10%</span>';
   stamp.textContent = 'UP!';
   detail.disabled = false;
   detail.innerHTML = '查看武将 <span>↗</span>';
@@ -1016,6 +1021,19 @@ function addSupply(amount, label) {
 function updateSupplyUI() {
   const cap = state.currencyCap || REGEN_CAP;
   const room = currencyRoom();
+  const dailyButton = $("#claim-daily");
+  const reportButton = $("#claim-report");
+  if (INFINITE_CURRENCY) {
+    $("#supply-current").textContent = "∞";
+    $("#supply-cap").textContent = "测试模式";
+    $("#supply-regen").textContent = "无限供应";
+    $("#supply-progress-fill").style.width = "100%";
+    dailyButton.disabled = true;
+    reportButton.disabled = true;
+    $("#daily-status").textContent = "测试期无需领取";
+    $("#report-status").textContent = "测试期无需领取";
+    return;
+  }
   $("#supply-current").textContent = state.currency;
   $("#supply-cap").textContent = cap;
   const regenText = $("#supply-regen");
@@ -1031,11 +1049,9 @@ function updateSupplyUI() {
     regenText.textContent = minutes + ":" + seconds + " 后 +1";
     progress.style.width = ((1 - remain / REGEN_INTERVAL) * 100).toFixed(1) + "%";
   }
-  const dailyButton = $("#claim-daily");
   const dailyDone = state.dailyClaimDate === dateKeyNow();
   dailyButton.disabled = dailyDone || room <= 0;
   $("#daily-status").textContent = dailyDone ? "今日已领取" : room <= 0 ? "虎符已满" : "今日可领取";
-  const reportButton = $("#claim-report");
   const reportRemain = Math.max(0, REPORT_COOLDOWN - (Date.now() - (state.reportClaimAt || 0)));
   reportButton.disabled = reportRemain > 0 || room <= 0;
   if (reportRemain > 0) {
@@ -1161,11 +1177,6 @@ function preparePull(count) {
     pity = rank === 'UR' ? 0 : Math.min(90, pity + 1);
   }
 
-  const hasSrPlus = results.some(general => RANK_VALUE[general.rank] >= RANK_VALUE.SR);
-  if (count === 10 && !hasSrPlus) {
-    results[results.length - 1] = pickGeneral('SR');
-  }
-
   return {
     count,
     cost: count === 10 ? DRAW_COST.ten : DRAW_COST.one,
@@ -1191,8 +1202,10 @@ function addExperience(amount) {
 }
 
 function commitPull(pull) {
-  state.currency -= pull.cost;
-  if (state.currency < (state.currencyCap || REGEN_CAP)) state.lastRegenAt = Date.now();
+  if (!INFINITE_CURRENCY) {
+    state.currency -= pull.cost;
+    if (state.currency < (state.currencyCap || REGEN_CAP)) state.lastRegenAt = Date.now();
+  }
   let soulGain = 0;
   let newCount = 0;
   const enriched = pull.results.map(general => {
@@ -1227,6 +1240,14 @@ function commitPull(pull) {
    Summon flow
    -------------------------------------------------------------------------- */
 
+function stopSummonVideo() {
+  if (!dom.summonVideo) return;
+  try {
+    dom.summonVideo.pause();
+    dom.summonVideo.currentTime = 0;
+  } catch (_) {}
+}
+
 function clearSummonTimers() {
   clearTimeout(revealTimer);
   clearTimeout(packTimer);
@@ -1234,15 +1255,14 @@ function clearSummonTimers() {
   vfxTimers.forEach(timer => clearTimeout(timer));
   vfxTimers = [];
   stopSummonVFX();
+  stopSummonVideo();
 }
 
 function resetSummonClasses() {
   dom.summon.classList.remove('is-visible', 'is-shaking');
   dom.summon.style.removeProperty('--burst-color');
   dom.revealStage.classList.remove('is-revealed', 'is-bursting', 'is-cinematic', 'is-video-mode');
-  if (dom.summonVideo) {
-    try { dom.summonVideo.pause(); dom.summonVideo.currentTime = 0; } catch (_) {}
-  }
+  stopSummonVideo();
   dom.summonRitual.classList.remove('is-visible', 'is-revealed', 'is-bursting');
   dom.resultsStage.classList.remove('is-entering');
   dom.levelup.classList.remove('is-visible');
@@ -1257,7 +1277,7 @@ function startDraw(count) {
     try { dom.summonVideo.load(); } catch (_) {}
   }
   const cost = count === 10 ? DRAW_COST.ten : DRAW_COST.one;
-  if (state.currency < cost) {
+  if (!INFINITE_CURRENCY && state.currency < cost) {
     playDenied();
     openSupplyModal();
     return;
@@ -1273,7 +1293,7 @@ function startDraw(count) {
   dom.pack.classList.remove('is-opening');
   dom.pack.disabled = false;
   dom.packOpen.disabled = false;
-  dom.packCount.textContent = count === 10 ? '十连 · 必得极品+' : '单抽 · 搏一搏';
+  dom.packCount.textContent = count === 10 ? '十连 · 神将 90 抽保底' : '单抽 · 测试免费';
   $('#summon-kicker').textContent = count === 10 ? 'TEN DRAW PACK' : 'SINGLE DRAW PACK';
   $('#summon-title').textContent = '名将匣';
   dom.summon.hidden = false;
@@ -1307,36 +1327,46 @@ function showReveal() {
   const gradeOf = result => cardGrade(result.general, starCount(result.totalCount || 1));
   const top = [...results].sort((a, b) => RANK_VALUE[gradeOf(b)] - RANK_VALUE[gradeOf(a)])[0];
   const rank = gradeOf(top);
-  const highRarity = RANK_VALUE[rank] >= RANK_VALUE.SSR && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 视频就是主演出：就绪时绝不启动 Canvas / 重型 CSS 动画。
+  const useVideo = Boolean(dom.summonVideo && !reduceMotion && dom.summonVideo.readyState >= 2);
+  const isNativeFile = location.protocol === 'file:';
+  const highRarity = RANK_VALUE[rank] >= RANK_VALUE.SSR && !reduceMotion && !useVideo && !isNativeFile;
   const phrase = rank === "UR" ? "无双降临" : rank === "SSR" ? "神将现世" : rank === "SR" ? "豪杰来投" : "新将入列";
+
   dom.revealStage.hidden = false;
-  // PERF: 光效优先用预渲染 mp4（硬件解码）。视频没就绪时回退到实时 CSS 光效，
-  // 保证弱网/解码失败时演出仍然是完整的，不会黑屏。
-  if (dom.summonVideo && dom.summonVideo.readyState >= 2) {
-    dom.revealStage.classList.add('is-video-mode');
-    try {
-      dom.summonVideo.currentTime = 0;
-      const playing = dom.summonVideo.play();
-      if (playing && playing.catch) playing.catch(() => {});
-    } catch (_) {}
-  }
   dom.resultsStage.hidden = true;
   dom.revealStage.classList.remove("is-revealed", "is-bursting", "is-cinematic");
-  dom.summonRitual.classList.remove("is-bursting", "is-revealed");
+  dom.revealStage.classList.toggle("is-video-mode", useVideo);
+  dom.summonRitual.classList.remove("is-bursting", "is-revealed", "is-visible");
   dom.summon.style.setProperty("--burst-color", RANK_COLOR[rank]);
   dom.revealLabel.innerHTML = "<small>" + rankLabel(rank) + " · " + top.general.title + "</small><strong>" + phrase + "</strong>";
   dom.heroReveal.innerHTML = '<div class="jade-orbit"><div class="jade-flip-card"><div class="jade-card-back"><div class="jade-cloud"></div><span class="jade-core"></span></div><div class="jade-card-front">' + gameCardHTML(top.general, { result: top }) + '</div></div></div>';
-  dom.revealParticles.innerHTML = highRarity ? "" : Array.from({ length: 18 }, (_, index) => {
+  dom.revealParticles.innerHTML = (useVideo || highRarity) ? "" : Array.from({ length: 18 }, (_, index) => {
     const x = 35 + Math.random() * 30;
     const y = 38 + Math.random() * 20;
     const dx = (Math.random() - .5) * 220;
     const dy = (Math.random() - .5) * 250;
     return '<i class="particle" style="--x:' + x + '%;--y:' + y + '%;--s:' + (2 + Math.random() * 6) + 'px;--color:' + (index % 3 === 0 ? "#fff0a5" : RANK_COLOR[rank]) + ';--dx:' + dx + 'px;--dy:' + dy + 'px;--d:' + (1.3 + Math.random() * 1.5) + 's;--delay:' + (Math.random() * .6) + 's;--ease:ease-out"></i>';
   }).join("");
+
+  if (useVideo) {
+    try {
+      dom.summonVideo.currentTime = 0;
+      const playing = dom.summonVideo.play();
+      if (playing && playing.catch) playing.catch(() => {});
+    } catch (_) {}
+    requestAnimationFrame(() => dom.revealStage.classList.add("is-revealed"));
+    playReveal(rank);
+    vibrate(rank === "UR" ? [35, 55, 90, 45, 130] : rank === "SSR" ? [25, 45, 65] : 18);
+    revealTimer = window.setTimeout(showResults, 4600);
+    return;
+  }
+
   if (highRarity) {
     dom.revealStage.classList.add("is-cinematic");
     dom.summonRitual.classList.add("is-visible");
-    startSummonVFX(rank);
+    // 非 Android 文件环境可作为降级效果，但不再启动逐帧 Canvas。
     playCinematicCharge(rank);
     queueVfx(() => {
       dom.revealStage.classList.add("is-bursting");
@@ -1541,7 +1571,8 @@ function showResults() {
   vfxTimers.forEach(timer => clearTimeout(timer));
   vfxTimers = [];
   stopSummonVFX();
-  dom.revealStage.classList.remove('is-cinematic', 'is-bursting', 'is-revealed');
+  stopSummonVideo();
+  dom.revealStage.classList.remove('is-cinematic', 'is-bursting', 'is-revealed', 'is-video-mode');
   dom.summonRitual.classList.remove('is-visible', 'is-revealed', 'is-bursting');
   const summary = currentPull.summary;
   const results = [...currentPull.results].sort((a, b) => RANK_VALUE[cardGrade(b.general, starCount(b.totalCount || 1))] - RANK_VALUE[cardGrade(a.general, starCount(a.totalCount || 1))]);
@@ -1549,7 +1580,7 @@ function showResults() {
   dom.resultsXp.textContent = `+${summary.xpGain}`;
   dom.resultsGrid.innerHTML = results.map(result => gameCardHTML(result.general, { result })).join('');
   dom.resultsSummary.innerHTML = `共获得 ${results.length} 位武将 · <b>${summary.newCount}</b> 位初次收录${summary.soulGain ? ` · 重复转魂 <b>+${summary.soulGain}</b>` : ''}`;
-  dom.drawAgain.innerHTML = `再来一包 <span id="again-cost">◆ ${currentPull.count === 10 ? DRAW_COST.ten : DRAW_COST.one}</span>`;
+  dom.drawAgain.innerHTML = `再来一包 <span id="again-cost">${INFINITE_CURRENCY ? '∞ 测试免费' : `◆ ${currentPull.count === 10 ? DRAW_COST.ten : DRAW_COST.one}`}</span>`;
   // Fill the result screen before swapping visibility, so the player never sees an empty frame.
   dom.revealStage.hidden = true;
   dom.resultsStage.hidden = false;
@@ -1696,7 +1727,7 @@ $('#summon-close').addEventListener('click', closeSummon);
 dom.drawAgain.addEventListener('click', () => {
   const count = currentPull?.count || 10;
   const cost = count === 10 ? DRAW_COST.ten : DRAW_COST.one;
-  if (state.currency < cost) {
+  if (!INFINITE_CURRENCY && state.currency < cost) {
     playDenied();
     openSupplyModal();
     return;
@@ -1910,6 +1941,10 @@ renderFeatured();
 refreshAll();
 renderCountdown();
 refreshHotUpdateVersion();
+window.setTimeout(() => {
+  if (!dom.summonVideo || dom.summonVideo.readyState !== 0) return;
+  try { dom.summonVideo.load(); } catch (_) {}
+}, 350);
 $('#check-update')?.addEventListener('click', requestHotUpdateCheck);
 window.setInterval(() => {
   renderCountdown();

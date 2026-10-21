@@ -12,8 +12,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <!-- PERF: 资源带版本号，避免 WebView 磁盘缓存住旧 CSS/JS（热更新后必须换 URL 才能失效） -->
-  <link rel="stylesheet" href="styles.css?v=1.2.3">
-  <link rel="stylesheet" href="theme-ornate.css?v=1.2.3">
+  <link rel="stylesheet" href="styles.css?v=1.3.3">
+  <link rel="stylesheet" href="theme-ornate.css?v=1.3.3">
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -66,7 +66,7 @@
           <p>点将之后，方可窥见真名。</p>
           <div class="featured-banner__meta">
             <span class="rank-badge rank-badge--mystery">?</span>
-            <span>神将合计 0.15%</span>
+            <span>神将合计 0.10%</span>
           </div>
         </div>
         <span class="featured-banner__stamp" aria-hidden="true">?</span>
@@ -86,20 +86,20 @@
         <div class="pull-buttons">
           <button class="draw-button draw-button--single" id="draw-one" type="button">
             <span class="draw-button__top">单抽</span>
-            <span class="draw-button__bottom"><b>◆ 1</b><small>虎符</small></span>
+            <span class="draw-button__bottom"><b>∞</b><small>测试免费</small></span>
           </button>
           <button class="draw-button draw-button--ten" id="draw-ten" type="button">
-            <span class="draw-button__ribbon">十连 · 必得极品+</span>
+            <span class="draw-button__ribbon">十连 · 神将 90 抽保底</span>
             <span class="draw-button__top">十连点将</span>
-            <span class="draw-button__bottom"><b>◆ 9</b><small>省 1 虎符</small></span>
+            <span class="draw-button__bottom"><b>∞</b><small>测试免费</small></span>
           </button>
         </div>
 
         <div class="pull-console__foot">
           <div class="rate-row">
-            <span><i class="rarity-dot rarity-dot--ur"></i>神 0.15%</span>
-            <span><i class="rarity-dot rarity-dot--ssr"></i>仙品 1.85%</span>
-            <span><i class="rarity-dot rarity-dot--sr"></i>极品 10%</span>
+            <span><i class="rarity-dot rarity-dot--ur"></i>神 0.10%</span>
+            <span><i class="rarity-dot rarity-dot--ssr"></i>仙品 0.90%</span>
+            <span><i class="rarity-dot rarity-dot--sr"></i>极品 5%</span>
             <button class="text-btn" id="rate-button" type="button">概率</button>
           </div>
           <div class="guarantee-block">
@@ -203,7 +203,7 @@
         <span class="card-pack__seal">将</span>
         <span class="card-pack__title">三国点将</span>
         <span class="card-pack__sub">SANGUO DRAW</span>
-        <span class="card-pack__count" id="pack-count">十连 · 必得极品+</span>
+        <span class="card-pack__count" id="pack-count">十连 · 神将 90 抽保底</span>
       </button>
       <button class="pack-open-btn" id="pack-open-btn" type="button">撕开封条 <span>撕</span></button>
       <p class="pack-tip">点击开包 · 感受拆封的快乐</p>
@@ -301,7 +301,7 @@
       <div class="results-grid" id="results-grid"></div>
       <div class="results-summary" id="results-summary"></div>
       <div class="results-actions">
-        <button class="result-again-btn" id="draw-again" type="button">再来一包 <span id="again-cost">◆ 9</span></button>
+        <button class="result-again-btn" id="draw-again" type="button">再来一包 <span id="again-cost">∞ 测试免费</span></button>
         <button class="result-confirm-btn" id="results-confirm" type="button">收入麾下</button>
       </div>
     </div>
@@ -339,12 +339,12 @@
     <button class="modal-close" id="rates-modal-close" type="button" aria-label="关闭概率说明">×</button>
     <span class="eyebrow">DROP RATES</span>
     <h2 id="rates-modal-title">点将概率</h2>
-    <p>十连若未出现极品卡，最后一位必为极品卡（SR）。连续 90 抽未获得神卡时，第 90 抽必得神卡。</p>
+    <p>连续 90 抽未获得神卡时，第 90 抽必得神卡。测试期虎符无限，十连不再设置额外保底。</p>
     <div class="rates-list">
-      <div class="rates-row rates-row--ur"><b>神卡</b><span>0.15%</span><small>无双神将</small></div>
-      <div class="rates-row rates-row--ssr"><b>仙品卡</b><span>1.85%</span><small>名震天下</small></div>
-      <div class="rates-row rates-row--sr"><b>极品卡</b><span>10%</span><small>一方豪杰</small></div>
-      <div class="rates-row rates-row--r"><b>凡卡</b><span>88%</span><small>乱世群雄</small></div>
+      <div class="rates-row rates-row--ur"><b>神卡</b><span>0.10%</span><small>无双神将</small></div>
+      <div class="rates-row rates-row--ssr"><b>仙品卡</b><span>0.90%</span><small>名震天下</small></div>
+      <div class="rates-row rates-row--sr"><b>极品卡</b><span>5%</span><small>一方豪杰</small></div>
+      <div class="rates-row rates-row--r"><b>凡卡</b><span>94%</span><small>乱世群雄</small></div>
     </div>
     <div class="rates-notes">
       <p><b>重复武将</b><span>重复抽到会转化为将魂，并累积星级。重复也能让你变强。</span></p>
@@ -358,10 +358,10 @@
     <button class="modal-close" id="supply-close" type="button" aria-label="关闭军需补给站">×</button>
     <span class="eyebrow">SUPPLY STATION</span>
     <h2 id="supply-title">军需补给</h2>
-    <p class="supply-lead">虎符会随时间自动恢复。没有虎符时，也可以领取每日军饷与军报补给。</p>
+    <p class="supply-lead">测试期虎符无限，点将不会消耗虎符。正式上线后再恢复自动恢复与每日补给机制。</p>
     <div class="supply-status">
-      <div class="supply-status__coin"><span>◆</span><b id="supply-current">120</b><small>/ <span id="supply-cap">120</span></small></div>
-      <div class="supply-status__regen"><span>自动恢复</span><b id="supply-regen">已满</b><div class="supply-progress"><i id="supply-progress-fill"></i></div></div>
+      <div class="supply-status__coin"><span>◆</span><b id="supply-current">∞</b><small>/ <span id="supply-cap">测试模式</span></small></div>
+      <div class="supply-status__regen"><span>虎符状态</span><b id="supply-regen">无限供应</b><div class="supply-progress"><i id="supply-progress-fill" style="width:100%"></i></div></div>
     </div>
     <div class="supply-options">
       <button class="supply-option supply-option--daily" id="claim-daily" type="button">
@@ -376,13 +376,13 @@
       </button>
     </div>
     <div class="hot-update-card">
-      <div class="hot-update-card__meta"><span>CLIENT</span><b id="app-version">v1.1.0</b></div>
+      <div class="hot-update-card__meta"><span>CLIENT</span><b id="app-version">v1.3.3</b></div>
       <div class="hot-update-card__meta"><span>HOT UPDATE</span><b id="hot-update-status" data-tone="idle">启动时自动检查</b></div>
       <button id="check-update" type="button">检查热更新</button>
     </div>
     <div class="supply-tip">
       <span>✦ 点将台每升 1 级，额外奖励 2 枚虎符。</span>
-      <span>✦ 演示版每 3 分钟恢复 1 枚，正式版可接入广告或内购。</span>
+      <span>✦ 当前为测试模式，所有点将免费；正式上线时再启用虎符经济。</span>
     </div>
     <button class="modal-confirm" id="supply-confirm" type="button">继续点将</button>
   </section>
@@ -393,6 +393,6 @@
     <button type="button" id="install-dismiss">知道了</button>
   </div>
 
-  <script src="app.js?v=1.2.3"></script>
+  <script src="app.js?v=1.3.3"></script>
 </body>
 </html>

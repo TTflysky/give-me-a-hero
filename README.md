@@ -3,8 +3,8 @@
 手机竖屏优先的三国题材抽卡小游戏。厚卡面、开包演出、仙侠仪式召唤、48 位武将 × 4 档立绘，并带有 Android 原生热更新。
 
 - Gitee：<https://gitee.com/tang-changxu/give-me-a-hero>
-- 网页版当前源码版本：`v1.3.2`
-- Android 安装包：`v1.2.0`（versionCode 4）；源码与热更新已到 `v1.3.2`，需重新构建 APK 才能带上视频与字体资源
+- 当前源码 / APK 版本：`v1.3.3`（versionCode 13）
+- 在线热更新：`v1.3.4`（versionCode 14，最低 APK 13）
 - Android 最低版本：Android 7.0（API 24）
 - 目标 SDK：35
 
@@ -15,25 +15,25 @@
 本地构建产物：
 
 ```text
-D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.2.0.apk
+D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.3.apk
 ```
 
 安装命令：
 
 ```powershell
-D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.2.0.apk"
+D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.3.apk"
 ```
 
 也可以把 APK 发到手机后直接安装。安装包使用本地 debug keystore 签名，适合真机测试，不作为正式商店签名。
 
 ## 热更新
 
-安装 `v1.2.0` 后：
+安装 `v1.3.3` 后：
 
 1. 首次联网启动会在后台检查 Gitee 上的更新清单。
-2. 下载 `update/web-update.zip`，校验 SHA-256 后解压到应用私有目录。
+2. 下载 `update/web-update.zip`，校验 SHA-256 后解压到应用私有目录，并从 APK 自动补齐缺失的图片、视频、字体等资源。
 3. 状态面板会显示“已下载，下次启动生效”。
-4. 再次启动时自动加载 `v1.2.1`，无需重新安装 APK。
+4. 再次启动时自动加载 `v1.3.4`，无需重新安装 APK。
 
 游戏内入口：首页 → 虎符 → 军需补给站 → “检查热更新”。
 
@@ -42,12 +42,13 @@ D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-d
 ## 已实现
 
 - 手机竖屏 / 桌面居中手机画框。
-- 单抽、十连、十连 SR+ 保底、90 抽 UR 保底；不再首次十连赠送 UR。
+- 单抽、十连、90 抽神将保底；取消十连 SR+ 额外保底，十连不再轻易出稀有卡。
 - 未获得武将完全神秘化：首页 UP 与武将录只显示“？”，不泄露姓名、立绘、称号、阵营或列传。
-- 稀有度调整为 UR 0.15% / SSR 1.85% / SR 10% / R 88%，十连只在未出 SR+ 时保底一位 SR。
+- 稀有度调整为 UR 0.10% / SSR 0.90% / SR 5% / R 94%。
+- 卡面稀有度固定为卡池基础品阶，重复只增加星级，不再把低阶卡升格显示成稀有卡。
 - 48 位武将，每位包含称号、人物志、列传、阵营与兵种。
 - 48 × 4 档独立立绘，共 192 张 WebP；另生成 192 张 256px 缩略图。
-- 重复武将转将魂、星级成长、点将台等级、虎符恢复、每日补给与军报补给。
+- 测试期虎符无限、点将免费；正式上线前将 `TEST_MODE` 改回 `false` 即恢复经济系统。
 - 暗色虚空、双层符文阵、法印、裂隙、金蓝光柱、冲击波、电弧、符牌碎片、凤凰环与白金光环。
 - Canvas DPR / 设备内存 / 核心数 / 实时帧间隔自适应画质降级。
 - 召唤光效改为预渲染 mp4（`assets/vfx/summon-bg.mp4`，6.7s / 900x1600 / 60fps），硬件解码播放；卡面由 DOM 实时渲染叠加，视频未就绪时自动回退实时 CSS 光效。
@@ -55,7 +56,7 @@ D:\android-sdk\platform-tools\adb.exe install -r "D:\codex 做小游戏\sanguo-d
 - 武将录扫光改用 transform 平移光带，替代每帧重算 conic-gradient 的金边旋转动画。
 - 十连结果防重入和同帧切换，避免结算空白闪烁。
 - 武将录懒加载缩略图；Service Worker 只预缓存应用壳，不再一次拉取全部基础立绘。
-- Android 热更新：HTTPS 清单、SHA-256 校验、ZIP 路径校验、旧版本清理、失败回退。
+- Android 热更新：HTTPS 清单、SHA-256 校验、ZIP 路径校验、缺失资源自动补齐、损坏版本自动失效并回退 APK 内置资源。
 - 本地存档、Web Audio 合成音效、震动反馈、PWA 离线与安装。
 
 ## 页面预览
@@ -102,9 +103,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1
 ## 发布热更新
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 -VersionCode 5 -VersionName 1.2.1
+powershell -ExecutionPolicy Bypass -File .\scripts\build-hot-update.ps1 -VersionCode 14 -VersionName 1.3.4 -Notes "修复热更新资源路由；补齐人物图与召唤视频；固定基础稀有度防误升格；测试期虎符无限"
 git add update
-git commit -m "release: hot update v1.2.1"
+git commit -m "release: hot update v1.3.4"
 git push
 ```
 
@@ -145,6 +146,6 @@ HOT_UPDATE.md                  热更新文档
 - 低端机开十连，观察蓄力到结果页是否掉帧或闪黑。
 - 检查虎符、补给站“检查热更新”的状态文案。
 - 确认未获得武将只在武将录显示“？”，首页 UP 也不泄露身份。
-- 安装 `v1.2.0` 后联网启动一次，退出再进入，确认版本变为“热更新 v1.2.1”。
+- 安装 `v1.3.3` 后联网启动一次，退出再进入，确认版本变为“热更新 1.3.4”。
 - 测试四档立绘在抽卡、武将录、详情页的切换。
 - 测试弱网与断网启动：APK 内置资源仍能正常进入游戏。
