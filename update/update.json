@@ -1,9 +1,9 @@
 {
-    "versionCode":  16,
-    "versionName":  "1.3.6",
+    "versionCode":  17,
+    "versionName":  "1.3.7",
     "minAppVersionCode":  15,
-    "publishedAt":  "2026-10-21T06:07:10.9728842Z",
+    "publishedAt":  "2026-10-21T08:09:15.5895567Z",
     "zipUrl":  "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
-    "sha256":  "edb14e1eab797311a0684958e8bb284d513381599c434cd59ef0559d17b3f67c",
-    "notes":  "特效先行后翻牌；修复结果页卡图空白与热更新资源路由；测试期虎符无限"
+    "sha256":  "4519241b31c51299f909729ce63d8b4c30de38dbdd28a9e25d6bfeef975e80a5",
+    "notes":  "修复十连结果页黑块与频闪；降低结果页合成开销；下移武将录遮罩露出立绘"
 }

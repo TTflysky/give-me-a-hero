@@ -623,13 +623,21 @@ function bioFor(general) {
   return general.bio || CHARACTER_BIOS[general.id] || general.lore;
 }
 
-function cardArtMarkup(general, id = uid("art"), className = "", options = {}) {
-  const grade = options.grade || cardGrade(general, options.stars || 1);
+function cardArtImage(general, grade) {
   const suffix = CARD_ART_SUFFIX[grade] || '';
   const wantsVariant = CARD_ART_VARIANTS_READY && Boolean(suffix);
   const hasVariant = wantsVariant && CARD_ART_VARIANTS[general.id]?.[grade];
-  const missingVariant = wantsVariant && !hasVariant;
-  const image = hasVariant ? 'assets/cards/' + general.id + suffix + '.webp' : (CARD_ART[general.id] || '');
+  return {
+    src: hasVariant ? 'assets/cards/' + general.id + suffix + '.webp' : (CARD_ART[general.id] || ''),
+    missingVariant: wantsVariant && !hasVariant
+  };
+}
+
+function cardArtMarkup(general, id = uid("art"), className = "", options = {}) {
+  const grade = options.grade || cardGrade(general, options.stars || 1);
+  const art = cardArtImage(general, grade);
+  const image = art.src;
+  const missingVariant = art.missingVariant;
   const imageStyle = CARD_ART_READY && image ? "background-image:url(" + image + ")" : "";
   const lazyImage = image ? image.replace('assets/cards/', 'assets/cards/thumbs/') : '';
   const lazyAttr = CARD_ART_READY && lazyImage && options.lazy ? 'data-card-image="' + lazyImage + '"' : '';
@@ -640,6 +648,20 @@ function cardArtMarkup(general, id = uid("art"), className = "", options = {}) {
     <div class="card-art__image" role="img" aria-label="${general.name}武将卡插画" ${eagerStyle} ${lazyAttr}></div>
     ${missingVariant ? '<span class="art-pending">立绘生成中</span>' : ''}
   </div>`;
+}
+
+function preloadResultArt(results) {
+  const sources = [...new Set(results.map(result => cardArtImage(
+    result.general,
+    cardGrade(result.general, starCount(result.totalCount || 1))
+  ).src).filter(Boolean))];
+  // 在视频演出期间完成解码，结果页只切换可见性，绝不清空卡图制造黑块。
+  return Promise.allSettled(sources.map(src => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = src;
+    return (image.decode ? image.decode() : Promise.resolve()).catch(() => {});
+  }));
 }
 
 function goldSparkles() {
@@ -1262,7 +1284,7 @@ function clearSummonTimers() {
 }
 
 function resetSummonClasses() {
-  dom.summon.classList.remove('is-visible', 'is-shaking');
+  dom.summon.classList.remove('is-visible', 'is-shaking', 'is-results');
   dom.summon.style.removeProperty('--burst-color');
   dom.revealStage.classList.remove('is-revealed', 'is-bursting', 'is-cinematic', 'is-video-mode');
   stopSummonVideo();
@@ -1314,6 +1336,7 @@ function openPack() {
   const summary = commitPull(currentPull);
   currentPull.summary = summary;
   currentPull.results = summary.results;
+  preloadResultArt(currentPull.results);
   dom.pack.disabled = true;
   dom.packOpen.disabled = true;
   dom.pack.classList.add('is-opening');
@@ -1577,23 +1600,6 @@ function stopSummonVFX() {
   }
 }
 
-function refreshResultsPresentation() {
-  const layers = $$('.results-grid .card-art__image', dom.resultsGrid);
-  const sources = layers.map(layer => layer.style.backgroundImage);
-  // 视频解码结束后，部分 WebView 不会主动重绘离屏卡图。
-  // 先释放背景，再在结果页入场动画的下一帧恢复，强制重新上传合成层。
-  layers.forEach(layer => { layer.style.backgroundImage = 'none'; });
-  void dom.resultsGrid.offsetWidth;
-  dom.resultsStage.scrollTop = 0;
-  requestAnimationFrame(() => {
-    dom.resultsStage.scrollTop = 0;
-    requestAnimationFrame(() => {
-      layers.forEach((layer, index) => {
-        if (sources[index]) layer.style.backgroundImage = sources[index];
-      });
-    });
-  });
-}
 
 function showResults() {
   if (!currentPull || !currentPull.results || currentPull.resultsShown) return;
@@ -1613,10 +1619,10 @@ function showResults() {
   dom.resultsSummary.innerHTML = `共获得 ${results.length} 位武将 · <b>${summary.newCount}</b> 位初次收录${summary.soulGain ? ` · 重复转魂 <b>+${summary.soulGain}</b>` : ''}`;
   dom.drawAgain.innerHTML = `再来一包 <span id="again-cost">${INFINITE_CURRENCY ? '∞ 测试免费' : `◆ ${currentPull.count === 10 ? DRAW_COST.ten : DRAW_COST.one}`}</span>`;
   // Fill the result screen before swapping visibility, so the player never sees an empty frame.
+  dom.summon.classList.add('is-results');
   dom.revealStage.hidden = true;
   dom.resultsStage.hidden = false;
   dom.resultsStage.scrollTop = 0;
-  refreshResultsPresentation();
   dom.resultsStage.classList.remove('is-entering');
   void dom.resultsStage.offsetWidth;
   dom.resultsStage.classList.add('is-entering');
@@ -1643,7 +1649,7 @@ function closeSummon() {
   if (dom.summon.hidden) return;
   clearSummonTimers();
   stopSummonVFX();
-  dom.summon.classList.remove('is-visible', 'is-shaking');
+  dom.summon.classList.remove('is-visible', 'is-shaking', 'is-results');
   dom.summonRitual.classList.remove('is-visible', 'is-revealed');
   document.body.classList.remove('summon-open');
   window.setTimeout(() => {

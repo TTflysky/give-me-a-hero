@@ -908,7 +908,7 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
 .game-card__rank, .collection-card__rank, .game-card__faction { box-shadow: 1px 1px 0 #150804, inset 0 0 0 1px rgba(255, 246, 203, .25); }
 
 /* Character biography inside collection cards */
-.collection-card::after { background: linear-gradient(transparent 26%, rgba(7, 4, 3, .8) 47%, rgba(7, 4, 3, .98) 68%); }
+.collection-card::after { background: linear-gradient(180deg, transparent 0 48%, rgba(7, 4, 3, .08) 59%, rgba(7, 4, 3, .66) 75%, rgba(7, 4, 3, .95) 92%, rgba(7, 4, 3, .98) 100%); }
 .collection-card__info { padding: 9px 9px 10px; }
 .collection-card__bio { display: -webkit-box; overflow: hidden; margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(245, 198, 76, .23); color: rgba(250, 239, 211, .84); font-family: var(--serif); font-size: 7.5px; line-height: 1.6; letter-spacing: .02em; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .collection-card__bio b { color: var(--gold); font-family: var(--round); font-size: 6px; font-weight: 900; letter-spacing: .12em; }
@@ -1476,19 +1476,32 @@ body.summon-open, body.modal-open { overflow: hidden !important; }
   background: linear-gradient(112deg, transparent 42%, rgba(255, 240, 200, .18) 50%, transparent 58%);
   transform: translateX(-130%);
   pointer-events: none;
-  animation: card-shine-sweep 5.2s ease-in-out infinite;
+  animation: none;
 }
 @keyframes card-shine-sweep {
   0%, 60% { transform: translateX(-130%); }
   88%, 100% { transform: translateX(130%); }
 }
 
-.results-stage.is-entering { animation: results-panel-enter .34s cubic-bezier(.18, .8, .2, 1) both; }
+.results-stage.is-entering { animation: results-panel-enter .2s ease-out both; }
 @keyframes results-panel-enter {
-  from { opacity: .55; transform: translateY(10px) scale(.985); }
-  to { opacity: 1; transform: none; }
+  from { opacity: .9; }
+  to { opacity: 1; }
 }
 .results-grid .game-card.is-visible { opacity: 1; transform: none; }
+.collection-card.is-active .card-shine { animation: card-shine-sweep 5.2s ease-in-out infinite; }
+.collection-card:not(.is-active) .card-tier-aura { animation: none !important; }
+/* Result cards are already dense. Keep their metallic styling, but stop continuous
+   sparkle/aura/foil animation so WebView does not evict large card tiles mid-scroll. */
+.results-grid .gold-spark,
+.results-grid .card-tier-aura,
+.results-grid .game-card__foil { animation: none !important; }
+.results-grid .gold-spark { opacity: .52; }
+.results-grid .game-card__foil { display: none; }
+body.summon-open .featured-mystery-card b,
+body.summon-open .featured-banner__rays,
+body.summon-open .draw-button--ten::before { animation: none !important; }
+.summon-screen.is-results .summon-bg::before { animation: none !important; }
 
 .hot-update-card {
   display: grid;

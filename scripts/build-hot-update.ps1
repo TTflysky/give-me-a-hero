@@ -1,7 +1,7 @@
-﻿param(
-    [int]$VersionCode = 16,
-    [string]$VersionName = '1.3.6',
-    [string]$Notes = '特效先行后翻牌；修复结果页卡图空白与热更新资源路由；测试期虎符无限'
+param(
+    [int]$VersionCode = 17,
+    [string]$VersionName = '1.3.7',
+    [string]$Notes = '修复十连结果页黑块与频闪；降低结果页合成开销；下移武将录遮罩露出立绘'
 )
 $ErrorActionPreference = 'Stop'
 $App = Split-Path -Parent $PSScriptRoot
