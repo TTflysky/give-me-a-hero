@@ -1,9 +1,9 @@
 {
-    "versionCode":  15,
-    "versionName":  "1.3.5",
-    "minAppVersionCode":  14,
-    "publishedAt":  "2026-10-21T05:52:46.9371490Z",
+    "versionCode":  16,
+    "versionName":  "1.3.6",
+    "minAppVersionCode":  15,
+    "publishedAt":  "2026-10-21T06:07:10.9728842Z",
     "zipUrl":  "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
-    "sha256":  "29cd2301b2095a6a204293287d22a670d4325451f84512193a42ef0de4424a66",
-    "notes":  "召唤改为特效先行、高潮后翻牌；修复热更新资源路由；固定基础稀有度防升格；测试期虎符无限"
+    "sha256":  "edb14e1eab797311a0684958e8bb284d513381599c434cd59ef0559d17b3f67c",
+    "notes":  "特效先行后翻牌；修复结果页卡图空白与热更新资源路由；测试期虎符无限"
 }

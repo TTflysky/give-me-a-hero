@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$VersionCode = 16,
     [string]$VersionName = '1.3.6',
     [string]$Notes = '特效先行后翻牌；修复结果页卡图空白与热更新资源路由；测试期虎符无限'
