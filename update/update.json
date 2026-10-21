@@ -1,9 +1,9 @@
 {
-    "versionCode":  12,
-    "versionName":  "1.3.2",
-    "minAppVersionCode":  2,
-    "publishedAt":  "2026-10-20T16:24:49.2703253Z",
+    "versionCode":  14,
+    "versionName":  "1.3.4",
+    "minAppVersionCode":  13,
+    "publishedAt":  "2026-10-21T05:35:09.1158322Z",
     "zipUrl":  "https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip",
-    "sha256":  "6a94c160166e1d710af7451be7cd653ece03ac9ec6c6c4940822833c9961209d",
-    "notes":  "feat: WenKai body font replaces system Songti"
+    "sha256":  "41771ea0d6add19bfdb182f958ce6eeb261e0bbd3ad08cc8bc9812da06c52424",
+    "notes":  "修复热更新资源路由；补齐人物图与召唤视频；固定基础稀有度防误升格；测试期虎符无限"
 }
