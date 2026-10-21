@@ -77,22 +77,53 @@ D:\android-sdk\platform-tools\adb.exe install -r `
   "D:\codex 做小游戏\sanguo-draw\dist\给我一个英雄吧-v1.3.3.apk"
 ```
 
-## 真机验收清单
+## 真机验收结果（2026-10-21）
 
-1. 首次启动不再加载损坏的 `hotupdate/v12`。
-2. 首页、武将录、单抽、十连、结果页可正常滚动和切换。
-3. 人物图 `naturalWidth > 0`。
-4. 召唤视频 `readyState >= 2`。
-5. 十连开包后出现 `.is-video-mode`，播放期间 Canvas 不运行帧循环。
-6. 虎符显示 `∞`，连续抽取不减少。
-7. 未获得英雄仍全部为问号。
-8. 热更新下载 `v14` 后重启，资源仍完整，存档不丢失。
+设备：`HUAWEI ALN-AL00` / `2VD0224130000177`
+安装方式：`adb install -r`，未清数据。
 
-## 当前设备状态
+### APK `v1.3.3` / versionCode `13`
 
-ADB 曾识别设备：
+- 首次启动自动拒绝损坏的 `hotupdate/v12`，加载 `file:///android_asset/www/index.html?android=1&hot=0`。
+- 人物图：`lubu-god.webp` 为 `640×960`；缩略图为 `256×384`。
+- 视频：`readyState=4`，内置资源路径正常。
+- 单抽、十连均不扣虎符；`state.currency` 保持 `120`，界面显示 `∞`。
+- 单抽验证：典韦 `SR`，结果页 1 张卡，视频结束后正确暂停复位。
+- 十连验证：结果包含 4 张 SR + 6 张 R；所有 10 张立绘加载成功。
+- 稀有度固定为基础品阶；5 星重复卡仍显示原品阶。
+- 武将录锁定卡全部只显示“？ / 未识之将”，不含姓名、立绘、阵营或列传。
 
-- 型号：`HUAWEI ALN-AL00`
-- 序列号：`2VD0224130000177`
+### 热更新 `v1.3.4` / versionCode `14`
 
-若 `adb devices -l` 为空，需要重新连接 USB 并确认已开启 USB 调试。
+- 公网清单与 ZIP 均从 Gitee 返回 `200`，远端 ZIP SHA-256 匹配。
+- 游戏内下载成功，状态显示“v1.3.4 已下载，下次启动生效”。
+- 重启后加载：
+
+```text
+file:///data/user/0/com.codex.sanguodraw/files/hotupdate/v14/index.html?android=1&hot=14
+```
+
+- 热更新目录内人物图、缩略图、字体、视频均由 APK 自动补齐。
+- 热更新视频：`readyState=4`，路径为 `hotupdate/v14/assets/vfx/summon-bg.mp4`。
+- 十连演出：`.is-video-mode=true`、`.is-cinematic=false`、Canvas `display:none`。
+- 热更新后十连实测为 10 张 R，视频结束正常切换结果页。
+- 重启前后存档一致：`totalPulls=224`、`owned=31`、`currency=120`、`pity=67`。
+
+## 发布信息
+
+- Gitee：<https://gitee.com/tang-changxu/give-me-a-hero>
+- 修复提交：`d083cca`
+- 热更新提交：`22fb37f`
+- APK SHA-256：`8b4b8de054337605101b1759f56d59e0e443411d6fefcd399c52c5c14cb8ba39`
+- 热更新 ZIP SHA-256：`41771ea0d6add19bfdb182f958ce6eeb261e0bbd3ad08cc8bc9812da06c52424`
+
+## 验收截图
+
+```text
+screen-v1.3.3.png
+screen-v1.3.3-video.png
+screen-v1.3.4-results-fresh.png
+screen-v1.3.3-collection.png
+screen-v1.3.4-hot-update.png
+screen-v1.3.4-contact-sheet.jpg
+```
