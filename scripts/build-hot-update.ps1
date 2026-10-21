@@ -1,7 +1,7 @@
-﻿param(
-    [int]$VersionCode = 15,
-    [string]$VersionName = '1.3.5',
-    [string]$Notes = '召唤改为特效先行、高潮后翻牌；修复热更新资源路由；固定基础稀有度防升格；测试期虎符无限'
+param(
+    [int]$VersionCode = 16,
+    [string]$VersionName = '1.3.6',
+    [string]$Notes = '特效先行后翻牌；修复结果页卡图空白与热更新资源路由；测试期虎符无限'
 )
 $ErrorActionPreference = 'Stop'
 $App = Split-Path -Parent $PSScriptRoot
@@ -31,7 +31,7 @@ $hash = (Get-FileHash -LiteralPath $ZipPath -Algorithm SHA256).Hash.ToLowerInvar
 $manifest = [ordered]@{
     versionCode = $VersionCode
     versionName = $VersionName
-    minAppVersionCode = 14
+    minAppVersionCode = 15
     publishedAt = (Get-Date).ToUniversalTime().ToString('o')
     zipUrl = 'https://gitee.com/tang-changxu/give-me-a-hero/raw/main/update/web-update.zip'
     sha256 = $hash

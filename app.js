@@ -3,8 +3,8 @@
 /* 三国点将录 — mobile-first gacha demo */
 
 const STORAGE_KEY = 'sanguo-draw-demo-v2';
-const APP_VERSION = '1.3.4';
-const APP_BUILD = 14;
+const APP_VERSION = '1.3.5';
+const APP_BUILD = 15;
 
 // 测试期开关：虎符不消耗，可连续点将；正式上线前改为 false 即恢复默认经济系统。
 const TEST_MODE = true;
@@ -1577,6 +1577,24 @@ function stopSummonVFX() {
   }
 }
 
+function refreshResultsPresentation() {
+  const layers = $$('.results-grid .card-art__image', dom.resultsGrid);
+  const sources = layers.map(layer => layer.style.backgroundImage);
+  // 视频解码结束后，部分 WebView 不会主动重绘离屏卡图。
+  // 先释放背景，再在结果页入场动画的下一帧恢复，强制重新上传合成层。
+  layers.forEach(layer => { layer.style.backgroundImage = 'none'; });
+  void dom.resultsGrid.offsetWidth;
+  dom.resultsStage.scrollTop = 0;
+  requestAnimationFrame(() => {
+    dom.resultsStage.scrollTop = 0;
+    requestAnimationFrame(() => {
+      layers.forEach((layer, index) => {
+        if (sources[index]) layer.style.backgroundImage = sources[index];
+      });
+    });
+  });
+}
+
 function showResults() {
   if (!currentPull || !currentPull.results || currentPull.resultsShown) return;
   currentPull.resultsShown = true;
@@ -1598,6 +1616,7 @@ function showResults() {
   dom.revealStage.hidden = true;
   dom.resultsStage.hidden = false;
   dom.resultsStage.scrollTop = 0;
+  refreshResultsPresentation();
   dom.resultsStage.classList.remove('is-entering');
   void dom.resultsStage.offsetWidth;
   dom.resultsStage.classList.add('is-entering');
