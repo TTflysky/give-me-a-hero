@@ -12,8 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <!-- PERF: 资源带版本号，避免 WebView 磁盘缓存住旧 CSS/JS（热更新后必须换 URL 才能失效） -->
-  <link rel="stylesheet" href="styles.css?v=1.3.8">
-  <link rel="stylesheet" href="theme-ornate.css?v=1.3.8">
+  <link rel="stylesheet" href="styles.css?v=1.3.9">
+  <link rel="stylesheet" href="theme-ornate.css?v=1.3.9">
+  <link rel="stylesheet" href="battle.css?v=1.3.9">
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -74,6 +75,37 @@
         <button class="featured-banner__detail" id="featured-detail" type="button" disabled>尚未揭晓 <span>?</span></button>
       </section>
 
+      <section class="strategy-hub" id="strategy-hub">
+        <div class="strategy-hub__head">
+          <div><span class="eyebrow">WAR TABLE</span><h2>征战天下</h2><p>站位、羁绊与谋略，比数值更重要。</p></div>
+          <button class="strategy-open-btn" id="strategy-open" type="button">进入军议 ›</button>
+        </div>
+        <div class="strategy-resources">
+          <span>铜钱 <b id="hub-copper">0</b></span>
+          <span>抽卡券 <b id="hub-tickets">0</b></span>
+          <span>突破丹 <b id="hub-breakthrough">0</b></span>
+        </div>
+        <button class="strategy-progress-card" type="button" data-strategy-tab="stages">
+          <span><strong id="hub-stage-name">黄巾之乱 · 涿郡初阵</strong><small id="hub-stage-meta">第 1 关待战</small></span>
+          <b id="hub-power">战力 0</b>
+        </button>
+        <div class="strategy-shortcuts">
+          <button class="strategy-shortcut" type="button" data-strategy-tab="stages"><i>⚔</i><span>征战</span><em>主线</em></button>
+          <button class="strategy-shortcut" type="button" data-strategy-tab="team"><i>▦</i><span>编队</span><em id="strategy-team-badge">0/5</em></button>
+          <button class="strategy-shortcut" type="button" data-strategy-tab="tower"><i>塔</i><span>试炼</span><em>爬塔</em></button>
+          <button class="strategy-shortcut" type="button" data-strategy-tab="bag"><i>囊</i><span>背包</span><em>资源</em></button>
+        </div>
+      </section>
+      <section class="recent-panel">
+        <div class="recent-panel__head">
+          <div><span class="eyebrow">LAST DRAW</span><h2>最近点将</h2></div>
+          <button class="text-btn" id="history-shortcut" type="button">全部战报 ↗</button>
+        </div>
+        <div class="recent-strip" id="recent-strip">
+          <div class="recent-empty">还没有点将记录<br><span>开一包，看看谁来投奔你</span></div>
+        </div>
+      </section>
+
       <section class="pull-console" aria-labelledby="pull-title">
         <div class="pull-console__top">
           <div class="pull-console__heading">
@@ -112,16 +144,6 @@
               <i></i><i></i><i></i>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="recent-panel">
-        <div class="recent-panel__head">
-          <div><span class="eyebrow">LAST DRAW</span><h2>最近点将</h2></div>
-          <button class="text-btn" id="history-shortcut" type="button">全部战报 ↗</button>
-        </div>
-        <div class="recent-strip" id="recent-strip">
-          <div class="recent-empty">还没有点将记录<br><span>开一包，看看谁来投奔你</span></div>
         </div>
       </section>
 
@@ -387,12 +409,69 @@
     <button class="modal-confirm" id="supply-confirm" type="button">继续点将</button>
   </section>
 
+  <section class="strategy-screen" id="strategy-screen" role="dialog" aria-modal="true" aria-labelledby="strategy-title" hidden>
+    <header class="strategy-header">
+      <button class="strategy-close" id="strategy-close" type="button" aria-label="返回点将台">←</button>
+      <div class="strategy-header__copy"><span class="eyebrow">WAR COUNCIL</span><h1 id="strategy-title">军议</h1><p>编队、羁绊、谋略与征战</p></div>
+    </header>
+    <nav class="strategy-tabs" id="strategy-tabs" aria-label="策略功能">
+      <button type="button" class="is-active" data-tab="stages">征战</button>
+      <button type="button" data-tab="team">编队</button>
+      <button type="button" data-tab="tower">试炼塔</button>
+      <button type="button" data-tab="bag">背包</button>
+    </nav>
+    <div class="strategy-content" id="strategy-content"></div>
+    <div class="strategy-sheet" id="strategy-sheet" hidden>
+      <div class="strategy-sheet__panel" id="strategy-sheet-content"></div>
+    </div>
+  </section>
+
+  <section class="battle-screen" id="battle-screen" role="dialog" aria-modal="true" aria-labelledby="battle-title" hidden>
+    <header class="battle-header">
+      <div class="battle-header__copy">
+        <span class="eyebrow" id="battle-chapter">征战</span>
+        <h1 id="battle-title">战斗</h1>
+        <div class="battle-meta"><b id="battle-round">第 1 回合</b><span id="battle-turn">行动中…</span></div>
+      </div>
+      <button class="battle-close" id="battle-close" type="button" aria-label="撤退">×</button>
+    </header>
+    <div class="battle-toolbar">
+      <button type="button" id="battle-auto" data-battle-action="battle-auto">自动：关</button>
+      <button type="button" id="battle-speed" data-battle-action="battle-speed">1× 速度</button>
+      <span class="battle-toolbar__spacer"></span>
+      <button type="button" id="battle-retreat">撤退</button>
+    </div>
+    <div class="battlefield">
+      <div class="battle-side enemy-side">
+        <div class="battle-row" id="battle-enemy-front"></div>
+        <div class="battle-row" id="battle-enemy-back"></div>
+      </div>
+      <div class="battle-vs">战</div>
+      <div class="battle-side player-side">
+        <div class="battle-row" id="battle-player-front"></div>
+        <div class="battle-row" id="battle-player-back"></div>
+      </div>
+    </div>
+    <div class="battle-log" id="battle-log"></div>
+    <div class="battle-bottom">
+      <div class="battle-stratagems" id="battle-stratagems"></div>
+      <div class="battle-actions">
+        <button class="battle-action" id="battle-basic" type="button" data-battle-action="battle-basic" disabled>普攻</button>
+        <button class="battle-action battle-action--skill" id="battle-ultimate" type="button" data-battle-action="battle-ultimate" disabled>大招</button>
+      </div>
+    </div>
+    <div class="battle-result" id="battle-result" hidden>
+      <div class="battle-result__panel" id="battle-result-content"></div>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="install-hint" id="install-hint" hidden>
     <span>安装到安卓桌面</span>
     <button type="button" id="install-dismiss">知道了</button>
   </div>
 
-  <script src="app.js?v=1.3.8"></script>
+  <script src="gameplay-config.js?v=1.3.9"></script>
+  <script src="app.js?v=1.3.9"></script>
+  <script src="battle.js?v=1.3.9"></script>
 </body>
 </html>

@@ -498,7 +498,24 @@ function defaultState() {
     soul: 0,
     owned: {},
     history: [],
-    sound: true
+    sound: true,
+    copper: 1200,
+    tickets: 2,
+    breakthrough: 3,
+    fragments: {},
+    stratagemPieces: {},
+    stratagems: ['huogong'],
+    stageProgress: 1,
+    stageStars: {},
+    towerFloor: 1,
+    towerClaimDate: '',
+    battleWins: 0,
+    activeFormation: 0,
+    formations: [
+      { name: '阵容一', front: [null, null], back: [null, null, null], stratagems: [null, null] },
+      { name: '阵容二', front: [null, null], back: [null, null, null], stratagems: [null, null] },
+      { name: '阵容三', front: [null, null], back: [null, null, null], stratagems: [null, null] }
+    ]
   };
 }
 
@@ -923,6 +940,7 @@ function refreshAll() {
   renderRecent();
   renderCollection();
   renderHistory();
+  window.SanguoBattle?.refreshHub?.();
 }
 
 /* --------------------------------------------------------------------------
@@ -1238,6 +1256,10 @@ function commitPull(pull) {
     const isNew = previous === 0;
     const gained = isNew ? 0 : RANK_SOUL[general.rank];
     state.owned[general.id] = { count: previous + 1 };
+    if (!isNew) {
+      if (!state.fragments || typeof state.fragments !== 'object') state.fragments = {};
+      state.fragments[general.id] = (state.fragments[general.id] || 0) + gained;
+    }
     state.soul += gained;
     soulGain += gained;
     if (isNew) newCount += 1;

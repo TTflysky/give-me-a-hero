@@ -1,6 +1,7 @@
-const CACHE = 'sanguo-draw-v1.3.8';
+const CACHE = 'sanguo-draw-v1.3.9';
 const SHELL = [
-  './', './index.html', './styles.css', './theme-ornate.css', './app.js',
+  './', './index.html', './styles.css', './theme-ornate.css', './battle.css',
+  './gameplay-config.js', './app.js', './battle.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './assets/ui/bronze-frame.svg', './assets/ui/parchment-dark.jpg'
 ];

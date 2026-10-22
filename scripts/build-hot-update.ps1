@@ -1,7 +1,7 @@
-param(
-    [int]$VersionCode = 18,
-    [string]$VersionName = '1.3.8',
-    [string]$Notes = '修复高品质卡翻牌动效横向漂移；保持十连结果页稳定与武将录立绘可见'
+﻿param(
+    [int]$VersionCode = 19,
+    [string]$VersionName = '1.3.9',
+    [string]$Notes = '新增5人前后排编队、羁绊、谋略、回合战斗、主线关卡、试炼塔与战术资源背包'
 )
 $ErrorActionPreference = 'Stop'
 $App = Split-Path -Parent $PSScriptRoot
@@ -14,7 +14,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open($ZipPath, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
-    $files = @('index.html','app.js','styles.css','theme-ornate.css','sw.js','manifest.webmanifest')
+    $files = @('index.html','app.js','battle.js','gameplay-config.js','styles.css','battle.css','theme-ornate.css','sw.js','manifest.webmanifest')
     foreach ($name in $files) {
         $entry = $zip.CreateEntry($name, [System.IO.Compression.CompressionLevel]::Optimal)
         $output = $entry.Open()
